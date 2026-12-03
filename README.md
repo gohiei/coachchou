@@ -26,3 +26,8 @@ THREADS_ACCESS_TOKEN=<權杖> npm run fetch:threads
 - `scripts/refresh-token.mjs`：續期 Threads 權杖
 - `.github/workflows/deploy.yml`：每小時抓貼文、建置、發布
 - `.github/workflows/refresh-token.yml`：每月續期權杖
+
+## 修改網站內容
+
+課程、教室地址與時段、聯絡方式、比賽成績、家長評價都在 `src/data/site.ts`。
+標 `TODO` 的是還需要教練確認的暫定內容，網站上會用黃色虛線框「待補」標出來。

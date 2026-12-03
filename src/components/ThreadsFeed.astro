@@ -1,11 +1,13 @@
 ---
 // 顯示 scripts/fetch-threads.mjs 抓下來的貼文（建置時讀取，網頁本身不呼叫 Threads）。
-import posts from '../data/threads.json';
+import allPosts from '../data/threads.json';
 
 interface Props {
   username: string;
+  limit?: number;
 }
-const { username } = Astro.props;
+const { username, limit } = Astro.props;
+const posts = limit ? allPosts.slice(0, limit) : allPosts;
 const profileUrl = `https://www.threads.com/@${username}`;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 

@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import Venue from '../../components/Venue.astro';
+import { contact, venues, faq, site } from '../../data/site';
+const tel = `tel:${contact.mobile.replace(/-/g, '')}`;
+---
+
+<Base title="聯絡預約">
+  <main>
+    <div class="container page-head">
+      <h1>聯絡預約</h1>
+      <p class="lead">打電話或加 LINE，預約{site.trial}。</p>
+    </div>
+
+    <section>
+      <div class="container">
+        <div class="cards ways">
+          <a class="card way" href={tel}>
+            <h3>📞 電話</h3>
+            <p>{contact.mobile}</p>
+            <p class="muted">市話 {contact.landline}</p>
+          </a>
+          <a class="card way" href={contact.line} target="_blank" rel="noopener">
+            <h3>💬 LINE</h3>
+            <p>加好友預約試上</p>
+          </a>
+          <a class="card way" href={contact.facebook} target="_blank" rel="noopener">
+            <h3>Facebook</h3>
+            <p>粉專私訊</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>教室位置與時段</h2>
+        <p class="muted">時段取自 Google 地圖，實際上課時間請先和教練確認。</p>
+        <div class="cards">
+          {venues.map((v) => <Venue venue={v} map />)}
+        </div>
+        <p><span class="todo">待補：交通與停車資訊</span></p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container narrow">
+        <h2>常見問題</h2>
+        {faq.map((f) => (
+          <details class="faq">
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .way { text-decoration: none; color: var(--text); }
+  .way:hover { border-color: var(--accent); }
+  .narrow { max-width: 720px; }
+  .faq { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .faq summary { cursor: pointer; font-weight: 600; }
+  .faq p { margin: 8px 0 0; color: var(--muted); }
+</style>
