@@ -1,0 +1,73 @@
+# 每小時抓一次 Threads 貼文，重新建置網站並發布到 GitHub Pages。
+# push 到 main 或手動執行也會觸發。
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write # 把新貼文資料 commit 回 repo
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Fetch Threads posts
+        id: fetch
+        continue-on-error: true # 失敗時沿用上次的貼文，網站照常發布
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: npm run fetch:threads
+
+      - name: Commit updated posts
+        if: steps.fetch.outcome == 'success'
+        run: |
+          git add src/data/threads.json public/threads-media
+          if git diff --cached --quiet; then
+            echo "貼文沒有變動"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update Threads posts"
+            git push
+          fi
+
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      # 抓取失敗時讓這次執行標成失敗，GitHub 會寄信通知
+      - name: Report fetch failure
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::error::Threads 貼文抓取失敗，網站沿用上次的貼文。請檢查權杖是否過期。"
+          exit 1
+
+  deploy:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

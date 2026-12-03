@@ -1,0 +1,30 @@
+# 每月 1 日續期 Threads 長效權杖（效期 60 天），並把新權杖寫回 Secrets。
+# 需要 Secret：THREADS_ACCESS_TOKEN、SECRETS_PAT（只有本 repo「Secrets: Read and write」權限的 fine-grained token）。
+name: Refresh Threads token
+
+on:
+  schedule:
+    - cron: '0 3 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refresh and save token
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
+        run: |
+          set -euo pipefail
+          new_token="$(node scripts/refresh-token.mjs)"
+          echo "::add-mask::$new_token"
+          printf '%s' "$new_token" | gh secret set THREADS_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY"
+          echo "已更新 THREADS_ACCESS_TOKEN"

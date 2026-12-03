@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import ThreadsFeed from '../components/ThreadsFeed.astro';
+
+// TODO：以下課程與聯絡資訊為暫定內容，請換成實際資料。
+const courses = [
+  { name: '一對一個人課', desc: '依程度量身安排，適合想快速進步的學員。' },
+  { name: '小班團體課', desc: '2～6 人一班，從基本動作到實戰對打。' },
+  { name: '兒童入門班', desc: '培養球感與興趣，循序建立正確姿勢。' },
+];
+---
+
+<Base title="周教練桌球教室">
+  <header class="hero">
+    <div class="container">
+      <p class="eyebrow">周教練桌球教室</p>
+      <h1>把每一球都打得更有把握</h1>
+      <p class="lead">從入門到比賽，依每位學員的程度安排課程。</p>
+      <a class="cta" href="#contact">預約體驗課</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="courses">
+      <div class="container">
+        <h2>課程介紹</h2>
+        <ul class="courses">
+          {courses.map((c) => (
+            <li>
+              <h3>{c.name}</h3>
+              <p>{c.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section id="news">
+      <div class="container">
+        <h2>教練動態</h2>
+        <ThreadsFeed username="tabletennischou" />
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <h2>聯絡與預約</h2>
+        <p>上課地點、時間與費用請洽教練。</p>
+        <p><a href="https://www.threads.com/@tabletennischou" target="_blank" rel="noopener">Threads 私訊教練</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© {new Date().getFullYear()} 周教練桌球教室</div>
+  </footer>
+</Base>
+
+<style>
+  .hero { padding: 72px 0 56px; border-bottom: 1px solid var(--line); }
+  .eyebrow { color: var(--accent); font-weight: 600; margin: 0; }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.3; margin: 8px 0 12px; }
+  .lead { color: var(--muted); font-size: 1.1rem; margin: 0 0 24px; }
+  .cta {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .courses {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .courses li {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .courses h3 { margin: 0 0 6px; }
+  .courses p { margin: 0; color: var(--muted); }
+  footer { padding: 32px 0; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); }
+</style>

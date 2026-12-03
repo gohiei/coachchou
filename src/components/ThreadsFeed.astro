@@ -1,0 +1,109 @@
+---
+// 顯示 scripts/fetch-threads.mjs 抓下來的貼文（建置時讀取，網頁本身不呼叫 Threads）。
+import posts from '../data/threads.json';
+
+interface Props {
+  username: string;
+}
+const { username } = Astro.props;
+const profileUrl = `https://www.threads.com/@${username}`;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+const fmt = new Intl.DateTimeFormat('zh-TW', {
+  timeZone: 'Asia/Taipei',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<div class="feed">
+  {
+    posts.length === 0 ? (
+      <p class="empty">
+        最新動態請到 <a href={profileUrl}>Threads @{username}</a> 查看。
+      </p>
+    ) : (
+      <ul class="grid">
+        {posts.map((p) => (
+          <li class="card">
+            {p.media.length > 0 && (
+              <a class="media" href={p.permalink ?? profileUrl} target="_blank" rel="noopener">
+                <img src={base + p.media[0].src} alt={p.media[0].alt} loading="lazy" />
+                {p.media[0].type === 'VIDEO' && <span class="badge">▶ 影片</span>}
+                {p.media.length > 1 && <span class="badge count">+{p.media.length - 1}</span>}
+              </a>
+            )}
+            <div class="body">
+              {p.text && <p class="text">{p.text}</p>}
+              <div class="meta">
+                <time datetime={p.timestamp}>{fmt.format(new Date(p.timestamp))}</time>
+                {p.permalink && (
+                  <a href={p.permalink} target="_blank" rel="noopener">
+                    在 Threads 查看
+                  </a>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <p class="follow">
+    <a href={profileUrl} target="_blank" rel="noopener">追蹤 @{username} →</a>
+  </p>
+</div>
+
+<style>
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    align-items: start;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .media { position: relative; display: block; aspect-ratio: 1; background: var(--line); }
+  .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    background: rgb(0 0 0 / 0.65);
+    color: #fff;
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .badge.count { left: auto; right: 10px; }
+  .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .text {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .meta {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .empty, .follow { color: var(--muted); }
+  .follow { margin-top: 20px; text-align: center; }
+</style>

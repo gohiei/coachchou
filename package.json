@@ -1,0 +1,17 @@
+{
+  "name": "coachchou",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "fetch:threads": "node scripts/fetch-threads.mjs"
+  },
+  "dependencies": {
+    "astro": "7.4.13"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
