@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import ThreadsFeed from '../../components/ThreadsFeed.astro';
+import { contact } from '../../data/site';
+---
+
+<Base title="教練動態">
+  <main>
+    <div class="container page-head">
+      <h1>教練動態</h1>
+      <p class="lead">教練在 Threads 的最新貼文，每小時自動更新。也可以追蹤 <a href={contact.facebook} target="_blank" rel="noopener">Facebook 粉專</a>。</p>
+    </div>
+    <section>
+      <div class="container">
+        <ThreadsFeed username="tabletennischou" />
+      </div>
+    </section>
+  </main>
+</Base>

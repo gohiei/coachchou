@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import { coach, site } from '../../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<Base title="關於教練">
+  <main>
+    <section>
+      <div class="container about">
+        <div class="photo-slot">教練照片待補</div>
+        <div>
+          <p class="muted">{site.name}</p>
+          <h1>{coach.name} 教練</h1>
+          <p class="lead">{coach.title}</p>
+          <dl>
+            <dt>學歷</dt>
+            <dd>{coach.education}</dd>
+            <dt>證照與經歷</dt>
+            <dd>
+              {coach.credentials.length > 0 ? (
+                <ul>{coach.credentials.map((c) => <li>{c}</li>)}</ul>
+              ) : (
+                <span class="todo">待補：教練證照、選手經歷、教學年資</span>
+              )}
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container narrow">
+        <h2>教學理念</h2>
+        {coach.philosophy.map((p) => <p>{p}</p>)}
+        <p><a class="cta" href={base + 'contact/'}>預約免費試上</a></p>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .about { display: grid; gap: 32px; grid-template-columns: 1fr 1.4fr; align-items: start; }
+  @media (max-width: 760px) { .about { grid-template-columns: 1fr; } }
+  .about .photo-slot { aspect-ratio: 3 / 4; }
+  .narrow { max-width: 720px; }
+  dl { margin: 0; }
+  dt { font-weight: 600; margin-top: 12px; }
+  dd { margin: 4px 0 0; }
+  dd ul { margin: 0; padding-left: 1.2em; }
+</style>

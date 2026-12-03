@@ -1,9 +1,31 @@
 ---
+import { site, contact, nav, venues } from '../data/site';
+
 interface Props {
-  title: string;
+  title?: string;
   description?: string;
 }
-const { title, description = '周教練桌球教室：課程介紹、教練動態與聯絡方式。' } = Astro.props;
+const {
+  title,
+  description = `${site.name}｜${site.city}${venues.map((v) => v.name).join('、')}，${site.audience}桌球課程，${site.trial}。`,
+} = Astro.props;
+const fullTitle = title ? `${title}｜${site.name}` : `${site.name}｜${site.city}桌球課程`;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const current = Astro.url.pathname.replace(/\/?$/, '/');
+const tel = `tel:${contact.mobile.replace(/-/g, '')}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsActivityLocation',
+  name: site.name,
+  telephone: contact.mobile,
+  sameAs: [contact.facebook, contact.threads],
+  location: venues.map((v) => ({
+    '@type': 'Place',
+    name: `${site.name} ${v.name}`,
+    address: { '@type': 'PostalAddress', streetAddress: v.address, addressLocality: '台中市', addressCountry: 'TW' },
+  })),
+};
 ---
 
 <!doctype html>
@@ -11,11 +33,58 @@ const { title, description = '周教練桌球教室：課程介紹、教練動�
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_TW" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
+    <header class="site-header">
+      <div class="container bar">
+        <a class="brand" href={base}>🏓 {site.name}</a>
+        <nav class="desk-nav">
+          {nav.map((n) => (
+            <a href={base + n.href} aria-current={current === base + n.href ? 'page' : undefined}>{n.label}</a>
+          ))}
+        </nav>
+        <details class="menu">
+          <summary aria-label="選單">選單</summary>
+          <nav>
+            {nav.map((n) => (
+              <a href={base + n.href} aria-current={current === base + n.href ? 'page' : undefined}>{n.label}</a>
+            ))}
+          </nav>
+        </details>
+        <a class="cta small" href={base + 'contact/'}>預約免費試上</a>
+      </div>
+    </header>
+
     <slot />
+
+    <footer class="site-footer">
+      <div class="container cols">
+        <div>
+          <strong>{site.name}</strong>
+          <p>電話 <a href={tel}>{contact.mobile}</a></p>
+          <p><a href={contact.line} target="_blank" rel="noopener">LINE 加好友</a>・<a href={contact.facebook} target="_blank" rel="noopener">Facebook</a>・<a href={contact.threads} target="_blank" rel="noopener">Threads</a></p>
+        </div>
+        {venues.map((v) => (
+          <div>
+            <strong>{v.name}</strong>
+            <p>{v.address}</p>
+          </div>
+        ))}
+      </div>
+      <div class="container copy">© {new Date().getFullYear()} {site.name}</div>
+    </footer>
+
+    <div class="mobile-bar">
+      <a href={tel}>📞 打電話</a>
+      <a href={contact.line} target="_blank" rel="noopener">💬 加 LINE</a>
+    </div>
   </body>
 </html>
 
@@ -27,6 +96,9 @@ const { title, description = '周教練桌球教室：課程介紹、教練動�
     --muted: #63635e;
     --line: #e4e4de;
     --accent: #d7372a;
+    --accent-soft: #fbe9e7;
+    --todo: #b26a00;
+    --todo-bg: #fff4d6;
     --radius: 14px;
     color-scheme: light dark;
   }
@@ -38,6 +110,9 @@ const { title, description = '周教練桌球教室：課程介紹、教練動�
       --muted: #a3a39c;
       --line: #2e2e2b;
       --accent: #ff5a4a;
+      --accent-soft: #2d1a18;
+      --todo: #ffc46b;
+      --todo-bg: #2e2412;
     }
   }
   * { box-sizing: border-box; }
@@ -49,7 +124,123 @@ const { title, description = '周教練桌球教室：課程介紹、教練動�
     line-height: 1.7;
   }
   a { color: var(--accent); }
+  img { max-width: 100%; }
   .container { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
   section { padding: 56px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.3; margin: 8px 0 12px; }
   h2 { font-size: 1.6rem; margin: 0 0 24px; }
+  h3 { margin: 0 0 6px; }
+  .lead { color: var(--muted); font-size: 1.1rem; margin: 0 0 24px; }
+  .muted { color: var(--muted); }
+  .page-head { padding-top: 48px; padding-bottom: 8px; }
+  .cta {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .cta.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .cta.small { padding: 6px 14px; font-size: 0.9rem; }
+  .cards {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card p { margin: 0; }
+  /* 待補內容：讓暫定資料在網站上一眼看得出來 */
+  .todo {
+    display: inline-block;
+    background: var(--todo-bg);
+    color: var(--todo);
+    border: 1px dashed var(--todo);
+    border-radius: 6px;
+    padding: 0 8px;
+    font-size: 0.9em;
+  }
+  .photo-slot {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+    border: 1px dashed var(--line);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+    text-align: center;
+    padding: 16px;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { display: flex; align-items: center; gap: 16px; min-height: 60px; }
+  .brand { font-weight: 700; color: var(--text); text-decoration: none; white-space: nowrap; }
+  .desk-nav { margin-left: auto; display: flex; gap: 18px; }
+  .desk-nav a, .menu nav a { color: var(--text); text-decoration: none; font-size: 0.95rem; }
+  .desk-nav a[aria-current='page'], .menu nav a[aria-current='page'] { color: var(--accent); font-weight: 600; }
+  .menu { display: none; margin-left: auto; }
+  .menu summary { list-style: none; cursor: pointer; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .menu summary::-webkit-details-marker { display: none; }
+
+  @media (max-width: 860px) {
+    .desk-nav { display: none; }
+    .menu { display: block; }
+    .menu nav {
+      display: flex;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 60px;
+      flex-direction: column;
+      gap: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: 8px 16px 16px;
+    }
+    .menu nav a { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .site-header .cta.small { display: none; }
+  }
+
+  .site-footer { border-top: 1px solid var(--line); padding: 32px 0 24px; color: var(--muted); font-size: 0.92rem; }
+  .site-footer .cols { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .site-footer strong { color: var(--text); }
+  .site-footer p { margin: 4px 0 0; }
+  .site-footer .copy { margin-top: 24px; }
+
+  .mobile-bar { display: none; }
+  @media (max-width: 640px) {
+    body { padding-bottom: 64px; }
+    .mobile-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+    }
+    .mobile-bar a { text-align: center; padding: 14px 0; font-weight: 600; text-decoration: none; }
+    .mobile-bar a + a { background: #06c755; color: #fff; }
+  }
 </style>

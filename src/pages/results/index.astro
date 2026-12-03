@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import { results, reviews } from '../../data/site';
+---
+
+<Base title="學員成果">
+  <main>
+    <div class="container page-head">
+      <h1>學員成果</h1>
+      <p class="lead">比賽成績與家長回饋。</p>
+    </div>
+
+    <section>
+      <div class="container">
+        <h2>比賽成績</h2>
+        <div class="table-wrap">
+          <table class="results">
+            <thead>
+              <tr><th>日期</th><th>賽事</th><th>組別</th><th>學員</th><th>名次</th></tr>
+            </thead>
+            <tbody>
+              {results.map((r) => (
+                <tr>
+                  <td>{r.date.replace(/-/g, '/')}</td>
+                  <td>{r.event}</td>
+                  <td>{r.group}</td>
+                  <td>{r.student}</td>
+                  <td><strong>{r.rank}</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p><span class="todo">待補：歷年比賽成績與頒獎照片</span></p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>家長怎麼說</h2>
+        <p class="muted">{reviews.summary}</p>
+        <div class="cards">
+          {reviews.items.map((r) => (
+            <blockquote class="card quote">
+              <p>「{r.text}」</p>
+              <footer class="muted">— {r.who}</footer>
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .table-wrap { overflow-x: auto; }
+  .results { width: 100%; border-collapse: collapse; min-width: 560px; }
+  .results th, .results td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  .results th { color: var(--muted); font-weight: 500; }
+  .quote { margin: 0; }
+  .quote footer { margin-top: 6px; font-size: 0.9rem; }
+</style>

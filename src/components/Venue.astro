@@ -1,0 +1,48 @@
+---
+interface Props {
+  venue: {
+    name: string;
+    district: string;
+    address: string;
+    mapsName: string;
+    hours: string[][];
+  };
+  map?: boolean;
+}
+const { venue, map = false } = Astro.props;
+const q = encodeURIComponent(`${venue.mapsName} ${venue.address}`);
+---
+
+<article class="card venue">
+  <h3>{venue.name}<span class="muted">・{venue.district}</span></h3>
+  <p>{venue.address}</p>
+  <p><a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener">在 Google 地圖開啟 →</a></p>
+  <table class="hours">
+    <caption>上課時段</caption>
+    <tbody>
+      {venue.hours.map(([day, time]) => (
+        <tr class:list={[{ off: time === '休息' }]}>
+          <th scope="row">{day}</th>
+          <td>{time}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  {map && (
+    <iframe
+      title={`${venue.name} 地圖`}
+      src={`https://www.google.com/maps?q=${q}&output=embed`}
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"></iframe>
+  )}
+</article>
+
+<style>
+  .venue p { margin: 0 0 4px; }
+  .hours { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.95rem; }
+  .hours caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
+  .hours th, .hours td { text-align: left; padding: 4px 0; border-top: 1px solid var(--line); }
+  .hours th { width: 4em; font-weight: 500; }
+  .hours tr.off { color: var(--muted); }
+  iframe { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: 10px; margin-top: 16px; }
+</style>
