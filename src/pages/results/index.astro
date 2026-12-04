@@ -1,6 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { results, reviews } from '../../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// 照片由使用者提供（已授權）；有看得出賽事名稱的才加說明
+const awardPhotos = ['', '', '', '', '夢想運動聯盟桌球積分賽', 'PingPong City 乒乓城', '彰化縣彰化桌球發展促進會積分賽', '', '', '', '體育會桌球委員會積分賽', '113 年臺中市大安區主委盃桌球邀請賽'];
 ---
 
 <Base title="學員成果">
@@ -21,7 +24,7 @@ import { results, reviews } from '../../data/site';
             <tbody>
               {results.map((r) => (
                 <tr>
-                  <td>{r.date.replace(/-/g, '/')}</td>
+                  <td>{r.date ? r.date.replace(/-/g, '/') : <span class="muted">—</span>}</td>
                   <td>{r.event}</td>
                   <td>{r.group}</td>
                   <td>{r.student}</td>
@@ -31,7 +34,25 @@ import { results, reviews } from '../../data/site';
             </tbody>
           </table>
         </div>
-        <p><span class="todo">待補：歷年比賽成績與頒獎照片</span></p>
+        <figure class="award">
+          <img src={`${base}photos/award-bmtt-2026.jpg`} alt="石允碩在 2026 BMTT 未來之星雲林總決賽領獎" width="1200" height="684" loading="lazy" />
+          <figcaption>2026/10/25 未來之星雲林總決賽，男生 U10 組第五名</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>頒獎時刻</h2>
+        <p class="muted center">孩子們在各地比賽站上頒獎台的瞬間。</p>
+        <ul class="gallery">
+          {awardPhotos.map((p, i) => (
+            <li>
+              <img src={`${base}photos/awards/${String(i + 1).padStart(2, '0')}.jpg`} alt={p || '學員比賽領獎'} width="720" height="720" loading="lazy" />
+              {p && <span>{p}</span>}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 
@@ -58,6 +79,16 @@ import { results, reviews } from '../../data/site';
   .results th, .results td { text-align: left; padding: 10px 8px; border-bottom: 1px dashed var(--rule); }
   .results th { color: var(--accent); font-weight: 700; }
   .results tr:last-child td { border-bottom: none; }
+  .award { margin: 32px auto 0; max-width: 720px; }
+  .award img { display: block; width: 100%; height: auto; border-radius: 16px; }
+  .award figcaption { margin-top: 8px; font-size: 0.85rem; color: var(--faint); text-align: center; }
+  .center { text-align: center; margin: -16px 0 28px; }
+  .gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 860px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .gallery { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+  .gallery li { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+  .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  .gallery span { position: absolute; left: 8px; right: 8px; bottom: 8px; background: rgb(250 248 245 / 0.92); color: var(--accent); font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .quote { margin: 0; }
   .quote footer { margin-top: 6px; font-size: 0.9rem; }
 </style>
