@@ -54,7 +54,7 @@ async function download(url, name) {
 }
 
 // 影片：Threads 給的縮圖常是全黑或全白的第一格。有 ffmpeg 時把影片暫時下載下來，
-// 從第 5 秒附近挑一張畫面當封面（見 video-frame.mjs），影片本身不存，點擊連回 Threads 播放。
+// 從影片中段挑一張畫面當封面（見 video-frame.mjs），影片本身不存，點擊連回 Threads 播放。
 // 沒有 ffmpeg 或挑不到合適畫面時，改用 Threads 的縮圖。
 const FFMPEG = await hasFfmpeg();
 if (!FFMPEG) console.warn('找不到 ffmpeg，影片改用 Threads 的縮圖。');
