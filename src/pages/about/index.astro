@@ -8,7 +8,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <main>
     <section>
       <div class="container about">
-        <div class="photo-slot">教練照片待補</div>
+        <div class="photo-slot has-img"><img src={base + 'photos/coach.jpg'} alt="周教練在比賽場邊指導選手" width="900" height="1200" /></div>
         <div>
           <p class="muted">{site.name}</p>
           <h1>{coach.name} 教練</h1>
@@ -45,7 +45,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   .about .photo-slot { aspect-ratio: 3 / 4; }
   .narrow { max-width: 720px; }
   dl { margin: 0; }
-  dt { font-weight: 600; margin-top: 12px; }
+  dt { font-weight: 700; margin-top: 14px; color: var(--accent); }
   dd { margin: 4px 0 0; }
   dd ul { margin: 0; padding-left: 1.2em; }
 </style>
