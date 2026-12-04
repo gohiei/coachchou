@@ -2,14 +2,15 @@
 import Base from '../../layouts/Base.astro';
 import { coach, site } from '../../data/site';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// 依年份由新到舊排列；沒有年份的放最後
 const honors = [
+  { src: 'honor-2009-taichung.jpg', h: 1600, alt: '2009 臺中市表揚推行體育有功人員' },
   { src: 'coach-brazil-2005.jpg', h: 900, alt: '2005 巴西世界盃，擔任中華隊教練' },
   { src: 'coach-president-2005.jpg', h: 900, alt: '2005 中華代表隊獲總統召見' },
   { src: 'cert-2005.jpg', h: 911, alt: '2005 世界輪椅暨截肢者運動會 中華隊教練證明書' },
   { src: 'cert-2005-netherlands.jpg', h: 900, alt: '2005 荷蘭國際殘障桌球公開賽 中華台北隊教練證明書' },
   { src: 'cert-2004.jpg', h: 900, alt: '2004 義大利艾特納盃 中華隊教練證明書' },
   { src: 'cert-2001-osaka.jpg', h: 900, alt: '2001 日本大阪遠南殘障桌球錦標賽 中華隊教練證明書' },
-  { src: 'honor-2009-taichung.jpg', h: 1600, alt: '2009 臺中市表揚推行體育有功人員' },
   { src: 'union-board.jpg', h: 900, alt: '殘障體育工會理事合影' },
 ]
 ---
