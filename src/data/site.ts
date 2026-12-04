@@ -131,13 +131,6 @@ export const results = [
     rank: '第五名',
   },
   {
-    date: '2026-11-28',
-    event: '2026 城市少年青少年桌球排名挑戰賽 台南站',
-    group: 'U9 單打',
-    student: '葉恩碩',
-    rank: '第五名',
-  },
-  {
     date: '2026-10-25',
     event: '2026 BMTT 未來之星全民桌球聯賽 雲林總決賽',
     group: '男生 U10 組',
