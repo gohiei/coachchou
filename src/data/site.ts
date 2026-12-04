@@ -111,7 +111,8 @@ export const trialSteps = [
   '買卡開始上課',
 ];
 
-// 新的成績加在最前面
+// 新的成績加在最前面。來源：教練 Facebook 與 Threads 貼文。
+// date 留空代表貼文上沒寫日期，待教練補上。
 export const results = [
   {
     date: '2026-11-28',
@@ -119,6 +120,41 @@ export const results = [
     group: '男生 U9 個人賽',
     student: '石允碩',
     rank: '第五名',
+  },
+  {
+    date: '2026-11-28',
+    event: '2026 城市少年青少年桌球排名挑戰賽 台南站',
+    group: 'U9 單打',
+    student: '葉恩碩',
+    rank: '第五名',
+  },
+  {
+    date: '',
+    event: '未來之星全國桌球賽',
+    group: '個人賽',
+    student: '教室學員',
+    rank: '第三名',
+  },
+  {
+    date: '',
+    event: '未來之星全國總決賽',
+    group: '個人賽',
+    student: '教室學員',
+    rank: '第五名',
+  },
+  {
+    date: '',
+    event: '全國樂活盃桌球賽',
+    group: '國小組 個人賽',
+    student: '洪翊展',
+    rank: '第三名',
+  },
+  {
+    date: '',
+    event: '全國樂活盃桌球賽',
+    group: '國小組 個人賽',
+    student: '石允碩',
+    rank: '第三名',
   },
 ];
 

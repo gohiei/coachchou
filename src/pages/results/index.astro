@@ -21,7 +21,7 @@ import { results, reviews } from '../../data/site';
             <tbody>
               {results.map((r) => (
                 <tr>
-                  <td>{r.date.replace(/-/g, '/')}</td>
+                  <td>{r.date ? r.date.replace(/-/g, '/') : <span class="muted">—</span>}</td>
                   <td>{r.event}</td>
                   <td>{r.group}</td>
                   <td>{r.student}</td>
@@ -31,7 +31,7 @@ import { results, reviews } from '../../data/site';
             </tbody>
           </table>
         </div>
-        <p><span class="todo">待補：歷年比賽成績與頒獎照片</span></p>
+        <p><span class="todo">待補：部分賽事日期、頒獎照片</span></p>
       </div>
     </section>
 
