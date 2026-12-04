@@ -31,7 +31,11 @@ import { results, reviews } from '../../data/site';
             </tbody>
           </table>
         </div>
-        <p><span class="todo">待補：部分賽事日期、頒獎照片</span></p>
+        <figure class="award">
+          <img src={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}photos/award-bmtt-2026.jpg`} alt="石允碩在 2026 BMTT 未來之星雲林總決賽領獎" width="1200" height="684" loading="lazy" />
+          <figcaption>2026/10/25 未來之星雲林總決賽，男生 U10 組第五名</figcaption>
+        </figure>
+        <p><span class="todo">待補：部分賽事日期</span></p>
       </div>
     </section>
 
@@ -58,6 +62,9 @@ import { results, reviews } from '../../data/site';
   .results th, .results td { text-align: left; padding: 10px 8px; border-bottom: 1px dashed var(--rule); }
   .results th { color: var(--accent); font-weight: 700; }
   .results tr:last-child td { border-bottom: none; }
+  .award { margin: 32px auto 0; max-width: 720px; }
+  .award img { display: block; width: 100%; height: auto; border-radius: 16px; }
+  .award figcaption { margin-top: 8px; font-size: 0.85rem; color: var(--faint); text-align: center; }
   .quote { margin: 0; }
   .quote footer { margin-top: 6px; font-size: 0.9rem; }
 </style>
