@@ -53,10 +53,11 @@ import { results, reviews } from '../../data/site';
 </Base>
 
 <style>
-  .table-wrap { overflow-x: auto; }
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px 20px; }
   .results { width: 100%; border-collapse: collapse; min-width: 560px; }
-  .results th, .results td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
-  .results th { color: var(--muted); font-weight: 500; }
+  .results th, .results td { text-align: left; padding: 10px 8px; border-bottom: 1px dashed var(--rule); }
+  .results th { color: var(--accent); font-weight: 700; }
+  .results tr:last-child td { border-bottom: none; }
   .quote { margin: 0; }
   .quote footer { margin-top: 6px; font-size: 0.9rem; }
 </style>

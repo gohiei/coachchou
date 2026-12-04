@@ -21,7 +21,7 @@ const latest = results[0];
           <a class="cta ghost" href={base + 'courses/'}>看課程</a>
         </p>
       </div>
-      <div class="photo-slot">主視覺照片待補<br />（教練上課或孩子練球的照片）</div>
+      <div class="photo-slot has-img"><img src={base + 'photos/hero.jpg'} alt="周教練與學員在教室合照" width="895" height="1200" /></div>
     </div>
   </header>
 
@@ -110,14 +110,18 @@ const latest = results[0];
 </Base>
 
 <style>
-  .hero { padding: 56px 0 48px; border-bottom: 1px solid var(--line); }
-  .hero-grid { display: grid; gap: 32px; grid-template-columns: 1.2fr 1fr; align-items: center; }
-  @media (max-width: 760px) { .hero-grid { grid-template-columns: 1fr; } }
-  .eyebrow { color: var(--accent); font-weight: 600; margin: 0; }
+  .hero { padding: 48px 0 64px; border-bottom: 1px dashed var(--rule); }
+  .hero-grid { display: grid; gap: 48px; grid-template-columns: 1.2fr 0.8fr; align-items: center; }
+  @media (max-width: 760px) { .hero { padding: 24px 0 48px; } .hero-grid { grid-template-columns: 1fr; gap: 28px; } }
+  .hero .photo-slot { aspect-ratio: 4 / 5; }
+  .hero .photo-slot img { object-position: 50% 40%; }
+  @media (max-width: 760px) { .hero .photo-slot { aspect-ratio: 1 / 1; } }
+  .eyebrow { color: var(--accent); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.12em; margin: 0; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
-  .parents { background: var(--accent-soft); }
+  .parents { background: var(--soft); }
+  .parents .narrow { text-align: center; }
   .narrow { max-width: 720px; }
-  .more { margin: 16px 0 0; }
+  .more { margin: 24px 0 0; text-align: center; }
   .two { display: grid; gap: 32px; grid-template-columns: 1fr 1fr; }
   @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
   .quote { margin: 12px 0 0; }

@@ -90,6 +90,8 @@ const fmt = new Intl.DateTimeFormat('zh-TW', {
   .badge.count { left: auto; right: 10px; }
   .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
   .text {
+    font-size: 0.95rem;
+    line-height: 1.8;
     margin: 0;
     white-space: pre-line;
     overflow-wrap: anywhere;
@@ -104,8 +106,22 @@ const fmt = new Intl.DateTimeFormat('zh-TW', {
     justify-content: space-between;
     gap: 8px;
     font-size: 0.85rem;
-    color: var(--muted);
+    color: var(--faint);
   }
+  .meta a { text-decoration: none; }
   .empty, .follow { color: var(--muted); }
+  /* 手機版：動態卡片改為橫向滑動 */
+  @media (max-width: 640px) {
+    .grid {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 12px;
+      margin: 0 -20px;
+      padding: 0 20px 8px;
+      scroll-padding: 0 20px;
+    }
+    .grid > .card { flex: 0 0 80%; scroll-snap-align: start; }
+  }
   .follow { margin-top: 20px; text-align: center; }
 </style>

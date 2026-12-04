@@ -61,7 +61,8 @@ const tel = `tel:${contact.mobile.replace(/-/g, '')}`;
   .way { text-decoration: none; color: var(--text); }
   .way:hover { border-color: var(--accent); }
   .narrow { max-width: 720px; }
-  .faq { border-bottom: 1px solid var(--line); padding: 12px 0; }
-  .faq summary { cursor: pointer; font-weight: 600; }
+  .faq { border-bottom: 1px dashed var(--rule); padding: 14px 0; }
+  .faq summary { cursor: pointer; font-weight: 700; }
+  .faq summary::marker { color: var(--accent); }
   .faq p { margin: 8px 0 0; color: var(--muted); }
 </style>
