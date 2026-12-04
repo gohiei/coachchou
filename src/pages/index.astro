@@ -26,6 +26,16 @@ const latest = results[0];
   </header>
 
   <main>
+    {posts.length > 0 && (
+      <section>
+        <div class="container">
+          <h2>教練動態</h2>
+          <ThreadsFeed username="tabletennischou" limit={10} marquee />
+          <p class="more"><a href={base + 'news/'}>看全部動態 →</a></p>
+        </div>
+      </section>
+    )}
+
     <section>
       <div class="container">
         <h2>為什麼讓孩子學桌球</h2>
@@ -87,15 +97,6 @@ const latest = results[0];
       </div>
     </section>
 
-    {posts.length > 0 && (
-      <section>
-        <div class="container">
-          <h2>教練動態</h2>
-          <ThreadsFeed username="tabletennischou" limit={3} />
-          <p class="more"><a href={base + 'news/'}>看全部動態 →</a></p>
-        </div>
-      </section>
-    )}
 
     <section>
       <div class="container">
