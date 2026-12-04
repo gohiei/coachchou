@@ -5,8 +5,12 @@ import allPosts from '../data/threads.json';
 interface Props {
   username: string;
   limit?: number;
+  /** 跑馬燈：卡片排成一列自動往左捲動，滑鼠移入或手指觸碰時暫停 */
+  marquee?: boolean;
 }
-const { username, limit } = Astro.props;
+const { username, limit, marquee = false } = Astro.props;
+// 跑馬燈需要第二份一模一樣的卡片接在後面，才能無縫循環
+const copies = marquee && allPosts.length > 0 ? [0, 1] : [0];
 const posts = limit ? allPosts.slice(0, limit) : allPosts;
 const profileUrl = `https://www.threads.com/@${username}`;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -26,15 +30,23 @@ const fmt = new Intl.DateTimeFormat('zh-TW', {
         最新動態請到 <a href={profileUrl}>Threads @{username}</a> 查看。
       </p>
     ) : (
+      <div class:list={['track', { marquee }]} data-marquee={marquee ? '' : undefined}>
       <ul class="grid">
-        {posts.map((p) => (
-          <li class="card">
+        {copies.map((copy) => posts.map((p) => (
+          <li class="card" aria-hidden={copy ? 'true' : undefined} inert={copy ? true : undefined}>
             {p.media.length > 0 && (
-              <a class="media" href={p.permalink ?? profileUrl} target="_blank" rel="noopener">
-                <img src={base + p.media[0].src} alt={p.media[0].alt} loading="lazy" />
-                {p.media[0].type === 'VIDEO' && <span class="badge">▶ 影片</span>}
-                {p.media.length > 1 && <span class="badge count">+{p.media.length - 1}</span>}
-              </a>
+              p.media[0].type === 'VIDEO' ? (
+                // Threads 給的影片縮圖常是全黑或全白的第一格，所以影片改用固定樣式的播放卡
+                <a class="media video" href={p.permalink ?? profileUrl} target="_blank" rel="noopener" aria-label="在 Threads 觀看影片">
+                  <span class="play" aria-hidden="true">▶</span>
+                  <span class="play-label">觀看影片</span>
+                </a>
+              ) : (
+                <a class="media" href={p.permalink ?? profileUrl} target="_blank" rel="noopener">
+                  <img src={base + p.media[0].src} alt={p.media[0].alt} loading="lazy" />
+                  {p.media.length > 1 && <span class="badge count">+{p.media.length - 1}</span>}
+                </a>
+              )
             )}
             <div class="body">
               {p.text && <p class="text">{p.text}</p>}
@@ -48,14 +60,56 @@ const fmt = new Intl.DateTimeFormat('zh-TW', {
               </div>
             </div>
           </li>
-        ))}
+        )))}
       </ul>
+      </div>
     )
   }
   <p class="follow">
     <a href={profileUrl} target="_blank" rel="noopener">追蹤 @{username} →</a>
   </p>
 </div>
+
+<script>
+  // 跑馬燈：用 scrollLeft 慢慢往左捲，所以手機仍能用手指滑動。
+  // 滑鼠移入、手指觸碰、鍵盤聚焦時暫停；系統設定「減少動態」時不自動捲動。
+  const SPEED = 30; // 每秒捲動的像素
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((el) => {
+    let paused = false;
+    let resumeTimer: number | undefined;
+    let last = 0;
+    let pos = el.scrollLeft;
+    const pause = () => { paused = true; window.clearTimeout(resumeTimer); };
+    const resumeLater = (ms: number) => {
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => { pos = el.scrollLeft; paused = false; }, ms);
+    };
+    el.addEventListener('mouseenter', pause);
+    el.addEventListener('mouseleave', () => resumeLater(300));
+    el.addEventListener('focusin', pause);
+    el.addEventListener('focusout', () => resumeLater(300));
+    el.addEventListener('touchstart', pause, { passive: true });
+    el.addEventListener('touchend', () => resumeLater(3000), { passive: true });
+    el.addEventListener('wheel', () => { pause(); resumeLater(2000); }, { passive: true });
+    const step = (t: number) => {
+      const dt = last ? Math.min(t - last, 100) : 0;
+      last = t;
+      if (!paused && !reduce.matches && !document.hidden) {
+        const half = el.scrollWidth / 2;
+        pos += (SPEED * dt) / 1000;
+        if (pos >= half) pos -= half;
+        el.scrollLeft = pos;
+      } else {
+        pos = el.scrollLeft;
+        const half = el.scrollWidth / 2;
+        if (pos >= half) { pos -= half; el.scrollLeft = pos; }
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+</script>
 
 <style>
   .grid {
@@ -74,9 +128,10 @@ const fmt = new Intl.DateTimeFormat('zh-TW', {
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    padding: 0;
   }
-  .media { position: relative; display: block; aspect-ratio: 1; background: var(--line); }
-  .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .media { position: relative; display: block; aspect-ratio: 1; background: var(--line); overflow: hidden; }
+  .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .badge {
     position: absolute;
     left: 10px;
@@ -88,6 +143,27 @@ const fmt = new Intl.DateTimeFormat('zh-TW', {
     border-radius: 999px;
   }
   .badge.count { left: auto; right: 10px; }
+  .media.video {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 10px;
+    text-decoration: none;
+    background: radial-gradient(circle at 30% 20%, #1f7a43, var(--accent) 60%, #0f3f20);
+    color: #fff;
+  }
+  .play {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgb(255 255 255 / 0.18);
+    border: 1px solid rgb(255 255 255 / 0.5);
+    font-size: 1.4rem;
+    padding-left: 4px;
+  }
+  .play-label { font-size: 0.85rem; letter-spacing: 0.12em; opacity: 0.9; }
   .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
   .text {
     font-size: 0.95rem;
@@ -110,6 +186,31 @@ const fmt = new Intl.DateTimeFormat('zh-TW', {
   }
   .meta a { text-decoration: none; }
   .empty, .follow { color: var(--muted); }
+  /* 跑馬燈版面：一整列固定寬度的卡片 */
+  .track.marquee {
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 calc(50% - 50vw);
+    padding: 4px calc(50vw - 50%);
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  }
+  .track.marquee::-webkit-scrollbar { display: none; }
+  .track.marquee .grid {
+    display: flex;
+    width: max-content;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .track.marquee .grid > .card { flex: 0 0 300px; scroll-snap-align: none; }
+  .track.marquee .media { aspect-ratio: 4 / 3; }
+  .track.marquee .text { -webkit-line-clamp: 4; }
+  .track.marquee .meta { flex-wrap: wrap; font-size: 0.8rem; }
+  @media (max-width: 640px) {
+    .track.marquee .grid { gap: 12px; }
+    .track.marquee .grid > .card { flex-basis: 250px; }
+  }
   /* 手機版：動態卡片改為橫向滑動 */
   @media (max-width: 640px) {
     .grid {
