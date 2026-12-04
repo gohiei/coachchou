@@ -36,10 +36,10 @@ const fmt = new Intl.DateTimeFormat('zh-TW', {
           <li class="card" aria-hidden={copy ? 'true' : undefined} inert={copy ? true : undefined}>
             {p.media.length > 0 && (
               p.media[0].type === 'VIDEO' ? (
-                // Threads 給的影片縮圖常是全黑或全白的第一格，所以影片改用固定樣式的播放卡
+                // 影片：封面是從影片第 5 秒附近擷取的畫面，點擊到 Threads 播放
                 <a class="media video" href={p.permalink ?? profileUrl} target="_blank" rel="noopener" aria-label="在 Threads 觀看影片">
+                  <img src={base + p.media[0].src} alt={p.media[0].alt} loading="lazy" />
                   <span class="play" aria-hidden="true">▶</span>
-                  <span class="play-label">觀看影片</span>
                 </a>
               ) : (
                 <a class="media" href={p.permalink ?? profileUrl} target="_blank" rel="noopener">
@@ -143,27 +143,26 @@ const fmt = new Intl.DateTimeFormat('zh-TW', {
     border-radius: 999px;
   }
   .badge.count { left: auto; right: 10px; }
-  .media.video {
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 10px;
-    text-decoration: none;
-    background: radial-gradient(circle at 30% 20%, #1f7a43, var(--accent) 60%, #0f3f20);
-    color: #fff;
-  }
+  .media.video { background: #1c1917; }
   .play {
-    width: 64px;
-    height: 64px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: rgb(255 255 255 / 0.18);
-    border: 1px solid rgb(255 255 255 / 0.5);
-    font-size: 1.4rem;
-    padding-left: 4px;
+    background: rgb(28 25 23 / 0.55);
+    border: 1.5px solid rgb(255 255 255 / 0.85);
+    color: #fff;
+    font-size: 1.3rem;
+    padding: 0 0 0 4px;
+    backdrop-filter: blur(2px);
+    transition: transform 0.15s, background 0.15s;
   }
-  .play-label { font-size: 0.85rem; letter-spacing: 0.12em; opacity: 0.9; }
+  .media.video:hover .play, .media.video:focus-visible .play { background: var(--accent); transform: translate(-50%, -50%) scale(1.06); }
   .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
   .text {
     font-size: 0.95rem;

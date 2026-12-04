@@ -2,8 +2,10 @@
 // 權杖只從環境變數 THREADS_ACCESS_TOKEN 讀取（在 GitHub Actions 由 Secrets 提供），絕不寫進檔案或印出。
 // 抓取失敗時不會覆寫既有資料，網站會繼續顯示上一次的貼文。
 
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
+import { hasFfmpeg, pickFrame } from './video-frame.mjs';
 
 const API = 'https://graph.threads.com/v1.0';
 const LIMIT = Number(process.env.THREADS_LIMIT || 12);
@@ -51,15 +53,40 @@ async function download(url, name) {
   return `threads-media/${file}`;
 }
 
-// 影片只存縮圖，點擊後連回 Threads 觀看
+// 影片：Threads 給的縮圖常是全黑或全白的第一格。有 ffmpeg 時把影片暫時下載下來，
+// 從第 5 秒附近挑一張畫面當封面（見 video-frame.mjs），影片本身不存，點擊連回 Threads 播放。
+// 沒有 ffmpeg 或挑不到合適畫面時，改用 Threads 的縮圖。
+const FFMPEG = await hasFfmpeg();
+
+async function videoPoster(url, name) {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'threads-'));
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`下載影片失敗 ${res.status}`);
+    const raw = path.join(dir, 'raw.mp4');
+    await writeFile(raw, Buffer.from(await res.arrayBuffer()));
+    const file = `${name}.jpg`;
+    return (await pickFrame(raw, path.join(MEDIA_DIR, file))) ? `threads-media/${file}` : null;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 async function toMedia(item) {
-  const src = item.media_type === 'VIDEO' ? item.thumbnail_url : item.media_url;
-  if (!src || !['IMAGE', 'VIDEO'].includes(item.media_type)) return null;
-  return {
-    type: item.media_type,
-    src: await download(src, item.id),
-    alt: item.alt_text || '',
-  };
+  if (!['IMAGE', 'VIDEO'].includes(item.media_type)) return null;
+  let src = null;
+  if (item.media_type === 'VIDEO' && FFMPEG && item.media_url) {
+    src = await videoPoster(item.media_url, item.id).catch((err) => {
+      console.warn(`影片擷取畫面失敗，改用縮圖：${err.message}`);
+      return null;
+    });
+  }
+  if (!src) {
+    const url = item.media_type === 'VIDEO' ? item.thumbnail_url : item.media_url;
+    if (!url) return null;
+    src = await download(url, item.id);
+  }
+  return { type: item.media_type, src, alt: item.alt_text || '' };
 }
 
 async function main() {
