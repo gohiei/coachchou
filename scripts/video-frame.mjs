@@ -1,4 +1,4 @@
-// 從影片挑一張適合當封面的畫面：先試第 5 秒，不行再試其他位置，選第一張不太暗、不太亮、有內容的畫面。需要系統有 ffmpeg / ffprobe（GitHub Actions 的 ubuntu 已內建）。
+// 從影片挑一張適合當封面的畫面：先試影片中段，不行再試其他位置，選第一張不太暗、不太亮、有內容的畫面。需要系統有 ffmpeg / ffprobe（GitHub Actions 的 ubuntu 已內建）。
 
 import { execFile } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -7,9 +7,8 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
-// 先試第 5 秒，不行再試影片長度的幾個比例位置
-const PREFERRED_SECOND = 5;
-const SAMPLE_AT = [0.25, 0.4, 0.55, 0.7, 0.1];
+// 從影片中段開始試（避開片頭），不行再往前後找
+const SAMPLE_AT = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2];
 
 export async function hasFfmpeg() {
   try {
@@ -37,10 +36,7 @@ export async function pickFrame(video, out) {
   const duration = Number(stdout) || 10;
   const dir = await mkdtemp(path.join(os.tmpdir(), 'frame-'));
   try {
-    const times = [
-      ...(duration > PREFERRED_SECOND + 0.5 ? [PREFERRED_SECOND] : []),
-      ...SAMPLE_AT.map((r) => duration * r),
-    ];
+    const times = SAMPLE_AT.map((r) => duration * r);
     for (const [i, at] of times.entries()) {
       const tmp = path.join(dir, `f${i}.jpg`);
       const { avg, low, high } = await grab(video, at.toFixed(2), tmp);

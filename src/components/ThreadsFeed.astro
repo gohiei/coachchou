@@ -36,7 +36,7 @@ const fmt = new Intl.DateTimeFormat('zh-TW', {
           <li class="card" aria-hidden={copy ? 'true' : undefined} inert={copy ? true : undefined}>
             {p.media.length > 0 && (
               p.media[0].type === 'VIDEO' ? (
-                // 影片：封面是從影片第 5 秒附近擷取的畫面，點擊到 Threads 播放
+                // 影片：封面是從影片中段擷取的畫面，點擊到 Threads 播放
                 <a class="media video" href={p.permalink ?? profileUrl} target="_blank" rel="noopener" aria-label="在 Threads 觀看影片">
                   <img src={base + p.media[0].src} alt={p.media[0].alt} loading="lazy" />
                   <span class="play" aria-hidden="true">▶</span>
