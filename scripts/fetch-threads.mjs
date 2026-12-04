@@ -57,6 +57,8 @@ async function download(url, name) {
 // 從第 5 秒附近挑一張畫面當封面（見 video-frame.mjs），影片本身不存，點擊連回 Threads 播放。
 // 沒有 ffmpeg 或挑不到合適畫面時，改用 Threads 的縮圖。
 const FFMPEG = await hasFfmpeg();
+if (!FFMPEG) console.warn('找不到 ffmpeg，影片改用 Threads 的縮圖。');
+let framesPicked = 0;
 
 async function videoPoster(url, name) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'threads-'));
@@ -66,7 +68,12 @@ async function videoPoster(url, name) {
     const raw = path.join(dir, 'raw.mp4');
     await writeFile(raw, Buffer.from(await res.arrayBuffer()));
     const file = `${name}.jpg`;
-    return (await pickFrame(raw, path.join(MEDIA_DIR, file))) ? `threads-media/${file}` : null;
+    if (!(await pickFrame(raw, path.join(MEDIA_DIR, file)))) {
+      console.warn(`影片 ${name} 找不到合適畫面，改用縮圖。`);
+      return null;
+    }
+    framesPicked += 1;
+    return `threads-media/${file}`;
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -112,7 +119,7 @@ async function main() {
   }
 
   await writeFile(DATA_FILE, JSON.stringify(posts, null, 2) + '\n');
-  console.log(`已更新 ${posts.length} 則貼文。`);
+  console.log(`已更新 ${posts.length} 則貼文（${framesPicked} 支影片改用影片畫面當封面）。`);
 }
 
 main().catch((err) => {
