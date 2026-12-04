@@ -147,7 +147,7 @@ export const results = [
     date: '2026-10-03–04',
     event: '2026 BMTT 未來之星全民桌球聯賽 台南支線站（台南市桌球館）',
     group: 'U10 男子單打',
-    student: '教室學員',
+    student: '石允碩',
     rank: '第三名',
   },
   {
