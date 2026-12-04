@@ -79,8 +79,17 @@ async function videoPoster(url, name) {
   }
 }
 
+// 已經存過的圖片或封面（以 Threads 的媒體 ID 命名）直接沿用，不重新下載或擷取
+let existing = new Set();
+let reused = 0;
+
 async function toMedia(item) {
   if (!['IMAGE', 'VIDEO'].includes(item.media_type)) return null;
+  const cached = [...existing].find((f) => f.startsWith(`${item.id}.`));
+  if (cached) {
+    reused += 1;
+    return { type: item.media_type, src: `threads-media/${cached}`, alt: item.alt_text || '' };
+  }
   let src = null;
   if (item.media_type === 'VIDEO' && FFMPEG && item.media_url) {
     src = await videoPoster(item.media_url, item.id).catch((err) => {
@@ -100,9 +109,7 @@ async function main() {
   const { data = [] } = await getJson(`${API}/me/threads?fields=${encodeURIComponent(FIELDS)}&limit=${LIMIT}`);
 
   await mkdir(MEDIA_DIR, { recursive: true });
-  for (const f of await readdir(MEDIA_DIR)) {
-    if (f !== '.gitkeep') await rm(path.join(MEDIA_DIR, f));
-  }
+  existing = new Set((await readdir(MEDIA_DIR)).filter((f) => f !== '.gitkeep'));
 
   const posts = [];
   for (const p of data) {
@@ -118,8 +125,16 @@ async function main() {
     });
   }
 
+  // 刪掉已經不在最新貼文裡的檔案
+  const used = new Set(posts.flatMap((p) => p.media.map((m) => path.basename(m.src))));
+  for (const f of await readdir(MEDIA_DIR)) {
+    if (f !== '.gitkeep' && !used.has(f)) await rm(path.join(MEDIA_DIR, f));
+  }
+
   await writeFile(DATA_FILE, JSON.stringify(posts, null, 2) + '\n');
-  console.log(`已更新 ${posts.length} 則貼文（${framesPicked} 支影片改用影片畫面當封面）。`);
+  console.log(
+    `已更新 ${posts.length} 則貼文：沿用 ${reused} 個既有檔案，新擷取 ${framesPicked} 張影片封面。`,
+  );
 }
 
 main().catch((err) => {
