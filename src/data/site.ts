@@ -35,7 +35,7 @@ export const coach = {
 export const contact = {
   mobile: '0928-674958',
   landline: '04-24716395', // TODO：確認是否仍在使用
-  line: 'https://line.me/ti/p/IpjBhjOjoR', // TODO：確認連結有效
+  line: 'https://line.me/R/ti/p/@gpe6635w', // 周教練 LINE 官方帳號 @gpe6635w
   facebook: 'https://www.facebook.com/profile.php?id=100054586802493',
   threads: 'https://www.threads.com/@tabletennischou',
 };
