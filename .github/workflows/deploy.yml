@@ -54,6 +54,12 @@ jobs:
           fi
 
       - run: npm run build
+        env:
+          # Google 地圖評論（見 docs/google-reviews-setup.md）。這把金鑰會出現在網頁裡，
+          # 已限制只能從本站網址呼叫，所以放在 Variables 而不是 Secrets；沒設定時區塊改顯示連結。
+          PUBLIC_GOOGLE_MAPS_KEY: ${{ vars.GOOGLE_MAPS_BROWSER_KEY }}
+          PUBLIC_PLACE_ID_JINGCHENG: ${{ vars.PLACE_ID_JINGCHENG }}
+          PUBLIC_PLACE_ID_HENAN: ${{ vars.PLACE_ID_HENAN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
