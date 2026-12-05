@@ -1,9 +1,9 @@
 import { defineConfig } from 'astro/config';
 
-// GitHub Pages 網址：https://<帳號>.github.io/<repo>/
-// 之後改用自訂網域時，把 SITE 設成網域、BASE 設成 '/' 即可。
+// 正式網址：https://coachchou.com（DNS 在 Cloudflare，網站放在 GitHub Pages）。
+// 要暫時改回 GitHub 預設網址時，把 SITE 設成 https://gohiei.github.io、BASE 設成 /coachchou。
 export default defineConfig({
-  site: process.env.SITE || 'https://gohiei.github.io',
-  base: process.env.BASE || '/coachchou',
+  site: process.env.SITE || 'https://coachchou.com',
+  base: process.env.BASE || '/',
   output: 'static',
 });
