@@ -1,0 +1,306 @@
+---
+// 「家長評價」：兩間教室在 Google 地圖上的星等與評論。
+//
+// Google 條款不允許把評論複製存檔，所以評論不放進網站檔案，而是在訪客的瀏覽器裡
+// 即時向 Google 取得（Maps JavaScript API 的 Place 類別）。
+// 為了省免費額度：區塊快捲到畫面上才載入，且一次只載入一間教室，切換分頁才載另一間；
+// 同一次瀏覽內切換回來不會重抓。
+//
+// 設定方式見 docs/google-reviews-setup.md。
+// 沒有設定金鑰、或載入失敗（例如額度用完）時，顯示下方的靜態內容與 Google 地圖連結。
+import { venues, reviews } from '../data/site';
+
+const key = import.meta.env.PUBLIC_GOOGLE_MAPS_KEY ?? '';
+const placeIds: Record<string, string> = {
+  精誠教室: import.meta.env.PUBLIC_PLACE_ID_JINGCHENG ?? '',
+  河南教室: import.meta.env.PUBLIC_PLACE_ID_HENAN ?? '',
+};
+
+const items = venues.map((v) => {
+  const placeId = placeIds[v.name] ?? '';
+  const q = new URLSearchParams({ api: '1', query: v.mapsName });
+  if (placeId) q.set('query_place_id', placeId);
+  return { name: v.name, placeId, mapsUrl: `https://www.google.com/maps/search/?${q}` };
+});
+const live = Boolean(key) && items.some((v) => v.placeId);
+---
+
+<div class="reviews" data-reviews data-key={live ? key : undefined}>
+  {live && (
+    <div class="tabs" role="tablist" aria-label="選擇教室">
+      {items.filter((v) => v.placeId).map((v, i) => (
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          aria-selected={i === 0 ? 'true' : 'false'}
+          data-place-id={v.placeId}
+          data-maps-url={v.mapsUrl}
+        >
+          {v.name}
+        </button>
+      ))}
+    </div>
+  )}
+
+  <!-- 載入成功後由下方程式填入；載入前與失敗時顯示 fallback -->
+  <div class="panel" data-panel hidden aria-live="polite"></div>
+
+  <div class="fallback" data-fallback>
+    <p class="muted">{reviews.summary}</p>
+    <p class="links">
+      {items.map((v) => (
+        <a class="cta ghost small" href={v.mapsUrl} target="_blank" rel="noopener">
+          看{v.name}的 Google 評論
+        </a>
+      ))}
+    </p>
+  </div>
+
+  {live && (
+    <p class="note" data-note hidden>
+      評論即時取自 <span class="gmaps">Google Maps</span>，依 Google「最相關」排序，每間教室最多顯示 5 則，本站不篩選。
+    </p>
+  )}
+</div>
+
+<script>
+  type Review = {
+    rating: number | null;
+    text: string | null;
+    relativePublishTimeDescription: string | null;
+    textLanguageCode?: string | null;
+    originalTextLanguageCode?: string | null;
+    googleMapsURI?: string | null;
+    flagContentURI?: string | null;
+    authorAttribution: { displayName: string; uri: string | null; photoURI: string | null } | null;
+  };
+  type PlaceData = {
+    rating: number | null;
+    userRatingCount: number | null;
+    googleMapsURI: string | null;
+    reviews: Review[];
+  };
+
+  declare global {
+    interface Window {
+      google?: any;
+      __coachMapsReady?: () => void;
+    }
+  }
+
+  let mapsLoading: Promise<void> | null = null;
+  function loadMaps(key: string): Promise<void> {
+    if (mapsLoading) return mapsLoading;
+    mapsLoading = new Promise((resolve, reject) => {
+      window.__coachMapsReady = () => resolve();
+      const s = document.createElement('script');
+      const q = new URLSearchParams({
+        key,
+        v: 'weekly',
+        language: 'zh-TW',
+        region: 'TW',
+        loading: 'async',
+        callback: '__coachMapsReady',
+      });
+      s.src = `https://maps.googleapis.com/maps/api/js?${q}`;
+      s.async = true;
+      s.onerror = () => reject(new Error('Google Maps 載入失敗'));
+      document.head.append(s);
+    });
+    return mapsLoading;
+  }
+
+  const cache = new Map<string, Promise<PlaceData>>();
+  function fetchPlace(key: string, id: string): Promise<PlaceData> {
+    if (!cache.has(id)) {
+      const p = (async () => {
+        await loadMaps(key);
+        const { Place } = await window.google.maps.importLibrary('places');
+        const place = new Place({ id, requestedLanguage: 'zh-TW' });
+        await place.fetchFields({ fields: ['rating', 'userRatingCount', 'googleMapsURI', 'reviews'] });
+        return {
+          rating: place.rating ?? null,
+          userRatingCount: place.userRatingCount ?? null,
+          googleMapsURI: place.googleMapsURI ?? null,
+          reviews: (place.reviews ?? []).slice(0, 5),
+        };
+      })();
+      p.catch(() => cache.delete(id)); // 失敗的不留著，下次切換再試
+      cache.set(id, p);
+    }
+    return cache.get(id)!;
+  }
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function link(href: string, text: string, cls?: string) {
+    const a = el('a', cls, text);
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return a;
+  }
+  function stars(rating: number) {
+    const s = el('span', 'stars');
+    const r = Math.round(rating);
+    s.textContent = '★'.repeat(r) + '☆'.repeat(5 - r);
+    s.setAttribute('aria-label', `${rating} 顆星`);
+    return s;
+  }
+
+  function render(panel: HTMLElement, d: PlaceData, fallbackUrl: string) {
+    const placeUrl = d.googleMapsURI || fallbackUrl;
+    const head = el('div', 'summary');
+    if (d.rating != null) {
+      head.append(el('span', 'score', d.rating.toFixed(1)), stars(d.rating));
+    }
+    if (d.userRatingCount != null) head.append(el('span', 'count', `${d.userRatingCount} 則評論`));
+    head.append(link(placeUrl, '在 Google 地圖看全部評論 →', 'all'));
+
+    const list = el('ul', 'list');
+    for (const r of d.reviews) {
+      const li = el('li', 'card review');
+      const by = el('div', 'by');
+      const author = r.authorAttribution;
+      if (author?.photoURI) {
+        const img = el('img', 'avatar');
+        img.src = author.photoURI;
+        img.alt = '';
+        img.width = 36;
+        img.height = 36;
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        by.append(img);
+      }
+      const who = el('div', 'who');
+      const name = author?.uri ? link(author.uri, author.displayName, 'name') : el('span', 'name', author?.displayName ?? 'Google 使用者');
+      who.append(name);
+      const meta = el('div', 'meta');
+      if (r.rating != null) meta.append(stars(r.rating));
+      if (r.relativePublishTimeDescription) meta.append(el('span', '', r.relativePublishTimeDescription));
+      who.append(meta);
+      by.append(who);
+      li.append(by);
+
+      if (r.text) li.append(el('p', 'text', r.text));
+      const foot = el('div', 'foot');
+      if (r.originalTextLanguageCode && r.textLanguageCode && r.originalTextLanguageCode !== r.textLanguageCode) {
+        foot.append(el('span', 'tag', 'Google 翻譯'));
+      }
+      foot.append(link(r.googleMapsURI || placeUrl, '在 Google 地圖查看'));
+      if (r.flagContentURI) foot.append(link(r.flagContentURI, '檢舉'));
+      li.append(foot);
+      list.append(li);
+    }
+
+    panel.replaceChildren(head, list);
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-reviews]')) {
+    const key = root.dataset.key;
+    if (!key) continue;
+    const panel = root.querySelector<HTMLElement>('[data-panel]')!;
+    const fallback = root.querySelector<HTMLElement>('[data-fallback]')!;
+    const note = root.querySelector<HTMLElement>('[data-note]');
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.tab')];
+
+    async function show(tab: HTMLButtonElement) {
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      root.classList.add('loading');
+      try {
+        const d = await fetchPlace(key!, tab.dataset.placeId!);
+        if (tab.getAttribute('aria-selected') !== 'true') return; // 已切到別間
+        render(panel, d, tab.dataset.mapsUrl!);
+        panel.hidden = false;
+        fallback.hidden = true;
+        if (note) note.hidden = false;
+      } catch (e) {
+        console.warn('Google 評論載入失敗，改顯示連結。', e);
+        panel.hidden = true;
+        fallback.hidden = false;
+        if (note) note.hidden = true;
+      } finally {
+        root.classList.remove('loading');
+      }
+    }
+
+    tabs.forEach((t) => t.addEventListener('click', () => show(t)));
+
+    // 快捲到這個區塊時才載入第一間教室，沒看到的人不會用掉額度
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          if (tabs[0]) show(tabs[0]);
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+    io.observe(root);
+  }
+</script>
+
+<style>
+  .tabs { display: flex; gap: 8px; justify-content: center; margin: 0 0 22px; }
+  .tab {
+    font: inherit;
+    font-size: 0.92rem;
+    padding: 7px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .tab[aria-selected='true'] { background: var(--accent); color: #fff; }
+  .reviews.loading .panel { opacity: 0.5; }
+  .fallback { text-align: center; }
+  .fallback .links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 0; }
+
+  .panel :global(.summary) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px 12px;
+    margin: 0 0 20px;
+  }
+  .panel :global(.score) { font-family: var(--serif); font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+  .panel :global(.stars) { color: #b45309; letter-spacing: 0.08em; }
+  .panel :global(.count) { color: var(--muted); }
+  .panel :global(.all) { color: var(--accent); font-size: 0.92rem; }
+  .panel :global(.list) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .panel :global(.review) { display: flex; flex-direction: column; gap: 12px; }
+  .panel :global(.by) { display: flex; gap: 10px; align-items: center; }
+  .panel :global(.avatar) { width: 36px; height: 36px; border-radius: 50%; flex: none; }
+  .panel :global(.name) { font-weight: 700; color: var(--text); text-decoration: none; }
+  .panel :global(a.name:hover) { text-decoration: underline; }
+  .panel :global(.meta) { display: flex; gap: 8px; font-size: 0.82rem; color: var(--faint); }
+  .panel :global(.text) {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    display: -webkit-box;
+    -webkit-line-clamp: 7;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .panel :global(.foot) { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+  .panel :global(.foot a) { color: var(--faint); }
+  .panel :global(.tag) { color: var(--faint); }
+  .note { margin: 20px 0 0; text-align: center; font-size: 0.82rem; color: var(--faint); }
+  /* Google 標示：依 Google 規範以不變形的文字「Google Maps」呈現 */
+  .gmaps { font-family: Roboto, Arial, sans-serif; font-weight: 500; color: var(--muted); white-space: nowrap; }
+</style>

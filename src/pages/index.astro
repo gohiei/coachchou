@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import ThreadsFeed from '../components/ThreadsFeed.astro';
 import Venue from '../components/Venue.astro';
-import { site, sellingPoints, courses, results, reviews, venues, contact } from '../data/site';
+import GoogleReviews from '../components/GoogleReviews.astro';
+import { site, sellingPoints, courses, results, venues, contact } from '../data/site';
 import posts from '../data/threads.json';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -75,28 +76,22 @@ const latest = results[0];
     </section>
 
     <section>
-      <div class="container two">
-        <div>
-          <h2>最新成績</h2>
-          <div class="card">
-            <p class="muted">{latest.date.replace(/-/g, '/')}・{latest.event}</p>
-            <h3>{latest.student}　{latest.group} {latest.rank}</h3>
-          </div>
-          <p class="more"><a href={base + 'results/'}>更多學員成果 →</a></p>
+      <div class="container narrow">
+        <h2>最新成績</h2>
+        <div class="card latest">
+          <p class="muted">{latest.date.replace(/-/g, '/')}・{latest.event}</p>
+          <h3>{latest.student}　{latest.group} {latest.rank}</h3>
         </div>
-        <div>
-          <h2>家長怎麼說</h2>
-          <p class="muted">{reviews.summary}</p>
-          {reviews.items.slice(0, 2).map((r) => (
-            <blockquote class="card quote">
-              <p>「{r.text}」</p>
-              <footer class="muted">— {r.who}</footer>
-            </blockquote>
-          ))}
-        </div>
+        <p class="more"><a href={base + 'results/'}>更多學員成果 →</a></p>
       </div>
     </section>
 
+    <section class="soft">
+      <div class="container">
+        <h2>家長評價</h2>
+        <GoogleReviews />
+      </div>
+    </section>
 
     <section>
       <div class="container">
@@ -119,12 +114,9 @@ const latest = results[0];
   @media (max-width: 760px) { .hero .photo-slot { aspect-ratio: 1 / 1; } }
   .eyebrow { color: var(--accent); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.12em; margin: 0; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
-  .parents { background: var(--soft); }
+  .parents, .soft { background: var(--soft); }
   .parents .narrow { text-align: center; }
   .narrow { max-width: 720px; }
   .more { margin: 24px 0 0; text-align: center; }
-  .two { display: grid; gap: 32px; grid-template-columns: 1fr 1fr; }
-  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
-  .quote { margin: 12px 0 0; }
-  .quote footer { margin-top: 6px; font-size: 0.9rem; }
+  .latest { text-align: center; }
 </style>
