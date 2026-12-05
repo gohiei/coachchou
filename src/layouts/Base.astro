@@ -13,11 +13,17 @@ const fullTitle = title ? `${title}｜${site.name}` : `${site.name}｜${site.cit
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const current = Astro.url.pathname.replace(/\/?$/, '/');
 const tel = `tel:${contact.mobile.replace(/-/g, '')}`;
+// 正式網址（含 base），給搜尋引擎辨認「這頁的正本在哪」與社群分享預覽
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(base + 'og-image.jpg', Astro.site).href;
+const homeUrl = new URL(base, Astro.site).href;
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SportsActivityLocation',
   name: site.name,
+  url: homeUrl,
+  image: ogImage,
   telephone: contact.mobile,
   sameAs: [contact.facebook, contact.threads],
   location: venues.map((v) => ({
@@ -39,6 +45,15 @@ const jsonLd = {
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_TW" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="周教練與學員在教室合照" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href={base + 'sitemap.xml'} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
