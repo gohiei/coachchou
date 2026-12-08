@@ -14,12 +14,12 @@ const latest = results[0];
   <header class="hero">
     <div class="container hero-grid">
       <div>
-        <p class="eyebrow">{site.city}・{site.name}</p>
+        <p class="eyebrow"><span class="play-icon" aria-hidden="true">🏓</span>{site.city}・{site.name}</p>
         <h1>{site.tagline}</h1>
         <p class="lead">{site.audience}｜台中{venues.map((v) => v.name).join('、')}，{site.trial}。</p>
         <p class="actions">
-          <a class="cta" href={base + 'contact/'}>預約免費 30 分鐘試上</a>
-          <a class="cta ghost" href={base + 'courses/'}>看課程</a>
+          <a class="cta" href={base + 'contact/'}><span class="play-icon" aria-hidden="true">📅</span>預約免費 30 分鐘試上</a>
+          <a class="cta ghost" href={base + 'courses/'}><span class="play-icon" aria-hidden="true">🏓</span>看課程</a>
         </p>
       </div>
       <div class="photo-slot has-img"><img src={base + 'photos/hero.jpg'} alt="周教練與學員在教室合照" width="895" height="1200" /></div>
@@ -30,7 +30,7 @@ const latest = results[0];
     {posts.length > 0 && (
       <section>
         <div class="container">
-          <h2>教練動態</h2>
+          <h2><span class="play-icon" aria-hidden="true">📣</span>教練動態</h2>
           <ThreadsFeed username="tabletennischou" limit={10} marquee />
           <p class="more"><a href={base + 'news/'}>看全部動態 →</a></p>
         </div>
@@ -39,11 +39,11 @@ const latest = results[0];
 
     <section>
       <div class="container">
-        <h2>為什麼讓孩子學桌球</h2>
+        <h2><span class="play-icon" aria-hidden="true">🌱</span>為什麼讓孩子學桌球</h2>
         <ul class="cards">
           {sellingPoints.map((s) => (
             <li class="card">
-              <h3>{s.title}</h3>
+              <h3><span class="play-icon" aria-hidden="true">⭐</span>{s.title}</h3>
               <p class="muted">{s.desc}</p>
             </li>
           ))}
@@ -53,7 +53,7 @@ const latest = results[0];
 
     <section class="parents">
       <div class="container narrow">
-        <h2>孩子放學後只會滑手機、看 3C？</h2>
+        <h2><span class="play-icon" aria-hidden="true">💡</span>孩子放學後只會滑手機、看 3C？</h2>
         <p>從基本功、球感訓練開始，慢慢建立專注力、自信與運動習慣。每週三次以上、每次 90 分鐘以上，三個月後我們一起驗收孩子的進步。</p>
         <p class="muted">球館提供個別班與團課，每日開放，可以依孩子的時間自由安排。</p>
       </div>
@@ -61,11 +61,11 @@ const latest = results[0];
 
     <section>
       <div class="container">
-        <h2>課程</h2>
+        <h2><span class="play-icon" aria-hidden="true">🏓</span>課程</h2>
         <ul class="cards">
           {courses.map((c) => (
             <li class="card">
-              <h3>{c.name}</h3>
+              <h3><span class="play-icon" aria-hidden="true">🏓</span>{c.name}</h3>
               <p class="muted">適合：{c.who}</p>
               <p>{c.desc}</p>
             </li>
@@ -77,10 +77,10 @@ const latest = results[0];
 
     <section>
       <div class="container narrow">
-        <h2>最新成績</h2>
+        <h2><span class="play-icon" aria-hidden="true">🏆</span>最新成績</h2>
         <div class="card latest">
           <p class="muted">{latest.date.replace(/-/g, '/')}・{latest.event}</p>
-          <h3>{latest.student}　{latest.group} {latest.rank}</h3>
+          <h3><span class="play-icon" aria-hidden="true">🏅</span>{latest.student}　{latest.group} {latest.rank}</h3>
         </div>
         <p class="more"><a href={base + 'results/'}>更多學員成果 →</a></p>
       </div>
@@ -88,14 +88,14 @@ const latest = results[0];
 
     <section class="soft">
       <div class="container">
-        <h2>家長評價</h2>
+        <h2><span class="play-icon" aria-hidden="true">💬</span>家長評價</h2>
         <GoogleReviews />
       </div>
     </section>
 
     <section>
       <div class="container">
-        <h2>兩間教室</h2>
+        <h2><span class="play-icon" aria-hidden="true">📍</span>兩間教室</h2>
         <div class="cards">
           {venues.map((v) => <Venue venue={v} />)}
         </div>
@@ -119,4 +119,11 @@ const latest = results[0];
   .narrow { max-width: 720px; }
   .more { margin: 24px 0 0; text-align: center; }
   .latest { text-align: center; }
+  .play-icon { display: inline-flex; align-items: center; justify-content: center; width: 1.65em; height: 1.65em; margin-inline-end: .45em; border-radius: .55em; background: #e8f5e5; font-size: .85em; vertical-align: middle; flex-shrink: 0; letter-spacing: 0; }
+  h2 .play-icon { background: #fff0d8; }
+  .cta .play-icon { background: rgba(255,255,255,.85); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .play-icon { transition: transform .18s ease; }
+    .card:hover .play-icon, .cta:hover .play-icon { transform: rotate(-8deg) scale(1.08); }
+  }
 </style>
