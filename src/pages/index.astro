@@ -22,21 +22,13 @@ const latest = results[0];
           <a class="cta ghost" href={base + 'courses/'}><span class="play-icon" aria-hidden="true">🏓</span>看課程</a>
         </p>
       </div>
-      <div class="hero-carousel" data-hero-carousel role="region" aria-label="教室與比賽照片">
-        <div class="photo-slot has-img">
-          <img data-slide src={base + 'photos/hero.jpg'} alt="周教練與學員在教室合照" width="895" height="1200" />
-          <img data-slide hidden src={base + 'photos/68C6A519-D9BA-4FA9-92B2-219CE32710B6.png'} alt="孩子們觀看桌球比賽" width="1056" height="1408" />
-          <img data-slide hidden src={base + 'photos/IMG_9861.jpeg'} alt="周教練桌球教室活動照片 1" />
-          <img data-slide hidden src={base + 'photos/IMG_9922.jpeg'} alt="周教練桌球教室活動照片 2" />
-          <img data-slide hidden src={base + 'photos/IMG_9927.jpeg'} alt="周教練桌球教室活動照片 3" />
-          <img data-slide hidden src={base + 'photos/IMG_9977.jpeg'} alt="周教練桌球教室活動照片 4" />
-        </div>
-        <div class="carousel-controls" hidden>
-          <button type="button" data-prev aria-label="上一張照片">‹</button>
-          <span data-count>1 / 6</span>
-          <button type="button" data-next aria-label="下一張照片">›</button>
-          <button type="button" data-pause>暫停</button>
-        </div>
+      <div class="photo-stack" data-photo-stack role="region" aria-label="教室與比賽照片（點照片看下一張）" tabindex="0">
+        <figure class="print is-0" data-print><img src={base + 'photos/hero.jpg'} alt="周教練與學員在教室合照" width="895" height="1200" /></figure>
+        <figure class="print is-1" data-print><img src={base + 'photos/68C6A519-D9BA-4FA9-92B2-219CE32710B6.png'} alt="孩子們觀看桌球比賽" width="1254" height="1254" /></figure>
+        <figure class="print is-2" data-print><img src={base + 'photos/IMG_9861.jpeg'} alt="周教練桌球教室活動照片 1" width="960" height="1706" /></figure>
+        <figure class="print is-rest" data-print><img src={base + 'photos/IMG_9922.jpeg'} alt="周教練桌球教室活動照片 2" width="960" height="1706" loading="lazy" /></figure>
+        <figure class="print is-rest" data-print><img src={base + 'photos/IMG_9927.jpeg'} alt="周教練桌球教室活動照片 3" width="1706" height="960" loading="lazy" /></figure>
+        <figure class="print is-rest" data-print><img src={base + 'photos/IMG_9977.jpeg'} alt="周教練桌球教室活動照片 4" width="1108" height="1477" loading="lazy" /></figure>
       </div>
     </div>
   </header>
@@ -124,9 +116,6 @@ const latest = results[0];
   .hero { padding: 48px 0 64px; border-bottom: 1px dashed var(--rule); }
   .hero-grid { display: grid; gap: 48px; grid-template-columns: 1.2fr 0.8fr; align-items: center; }
   @media (max-width: 760px) { .hero { padding: 24px 0 48px; } .hero-grid { grid-template-columns: 1fr; gap: 28px; } }
-  .hero .photo-slot { aspect-ratio: 4 / 5; }
-  .hero .photo-slot img { object-position: 50% 40%; }
-  @media (max-width: 760px) { .hero .photo-slot { aspect-ratio: 1 / 1; } }
   .eyebrow { color: var(--accent); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.12em; margin: 0; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
   .parents, .soft { background: var(--soft); }
@@ -134,50 +123,53 @@ const latest = results[0];
   .narrow { max-width: 720px; }
   .more { margin: 24px 0 0; text-align: center; }
   .latest { text-align: center; }
-  .play-icon { display: inline-flex; align-items: center; justify-content: center; width: 1.65em; height: 1.65em; margin-inline-end: .45em; border-radius: .55em; background: #e8f5e5; font-size: .85em; vertical-align: middle; flex-shrink: 0; letter-spacing: 0; }
-  h2 .play-icon { background: #fff0d8; }
-  .cta .play-icon { background: rgba(255,255,255,.85); }
+  .play-icon { display: inline-block; margin-inline-end: .4em; font-size: .9em; line-height: 1; vertical-align: -0.05em; letter-spacing: 0; background: none; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .play-icon { transition: transform .18s ease; }
     .card:hover .play-icon, .cta:hover .play-icon { transform: rotate(-8deg) scale(1.08); }
   }
-  .hero-carousel { min-width: 0; }
-  .hero-carousel .photo-slot { aspect-ratio: 3 / 4; background: var(--soft); }
-  .hero-carousel .photo-slot img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
-  .hero-carousel [hidden] { display: none !important; }
-  .carousel-controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; }
-  .carousel-controls button { font: inherit; cursor: pointer; border: 1px solid var(--rule); border-radius: 12px; padding: 8px 14px; min-height: 44px; background: var(--soft); color: inherit; }
+  /* 首頁照片：像桌上疊放的實體相片，自動換張，無控制按鈕 */
+  .photo-stack { position: relative; min-width: 0; aspect-ratio: 4 / 5; container-type: size; cursor: pointer; outline: none; }
+  @media (max-width: 760px) { .photo-stack { aspect-ratio: 1 / 1; margin-inline: 8px; } }
+  .photo-stack:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 8px; }
+  .print { position: absolute; top: 50%; left: 50%; margin: 0; padding: 10px 10px 34px; background: #fffdf8; box-shadow: 0 1px 2px rgba(41,37,36,.12), 0 14px 30px -12px rgba(41,37,36,.35); transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); transition: transform .9s cubic-bezier(.2,.7,.2,1), opacity .9s ease; }
+  .print img { display: block; width: auto; height: auto; max-width: calc(100cqw - 56px); max-height: calc(100cqh - 84px); }
+  .print.is-0 { --rot: -2deg; z-index: 3; }
+  .print.is-1 { --rot: 4deg; z-index: 2; }
+  .print.is-2 { --rot: -7deg; z-index: 1; }
+  .print.is-rest { --rot: 0deg; z-index: 0; opacity: 0; }
+  .print.is-leaving { --rot: -14deg; z-index: 4; opacity: 0; transform: translate(-62%, -48%) rotate(var(--rot)); }
+  @media (prefers-reduced-motion: reduce) { .print { transition: none; } }
 </style>
 <script>
-  document.querySelectorAll<HTMLElement>('[data-hero-carousel]').forEach((root) => {
-    const slides = Array.from(root.querySelectorAll<HTMLImageElement>('[data-slide]'));
-    const controls = root.querySelector<HTMLElement>('.carousel-controls')!;
-    const count = root.querySelector<HTMLElement>('[data-count]')!;
-    const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
-    let index = 0;
-    let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-photo-stack]').forEach((root) => {
+    const prints = Array.from(root.querySelectorAll<HTMLElement>('[data-print]'));
+    if (prints.length < 2) return;
+    let order = prints.slice();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let timer: number | undefined;
-    function show(next: number) {
-      index = (next + slides.length) % slides.length;
-      slides.forEach((slide, i) => { slide.hidden = i !== index; });
-      count.textContent = (index + 1) + ' / ' + slides.length;
+    function paint() {
+      order.forEach((el, i) => {
+        el.classList.remove('is-0', 'is-1', 'is-2', 'is-rest');
+        el.classList.add(i < 3 ? 'is-' + i : 'is-rest');
+      });
+    }
+    function next() {
+      const top = order.shift()!;
+      order.push(top);
+      top.classList.add('is-leaving');
+      paint();
+      window.setTimeout(() => top.classList.remove('is-leaving'), reduce ? 0 : 900);
     }
     function restart() {
       window.clearInterval(timer);
-      pause.textContent = playing ? '暫停' : '播放';
-      if (playing && !root.matches(':hover') && !root.contains(document.activeElement) && !document.hidden) {
-        timer = window.setInterval(() => show(index + 1), 5000);
-      }
+      if (!reduce && !root.matches(':hover') && !document.hidden) timer = window.setInterval(next, 5000);
     }
-    root.querySelector('[data-prev]')?.addEventListener('click', () => { show(index - 1); restart(); });
-    root.querySelector('[data-next]')?.addEventListener('click', () => { show(index + 1); restart(); });
-    pause.addEventListener('click', () => { playing = !playing; restart(); });
+    root.addEventListener('click', () => { next(); restart(); });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); restart(); } });
     root.addEventListener('mouseenter', restart);
-    root.addEventListener('mouseleave', () => { window.setTimeout(restart, 0); });
-    root.addEventListener('focusin', restart);
-    root.addEventListener('focusout', () => { window.setTimeout(restart, 0); });
+    root.addEventListener('mouseleave', () => window.setTimeout(restart, 0));
     document.addEventListener('visibilitychange', restart);
-    controls.hidden = false;
     restart();
   });
 </script>
