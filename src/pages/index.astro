@@ -22,7 +22,18 @@ const latest = results[0];
           <a class="cta ghost" href={base + 'courses/'}><span class="play-icon" aria-hidden="true">🏓</span>看課程</a>
         </p>
       </div>
-      <div class="photo-slot has-img"><img src={base + 'photos/hero.jpg'} alt="周教練與學員在教室合照" width="895" height="1200" /></div>
+      <div class="hero-carousel" data-hero-carousel role="region" aria-label="教室與比賽照片">
+        <div class="photo-slot has-img">
+          <img data-slide src={base + 'photos/hero.jpg'} alt="周教練與學員在教室合照" width="895" height="1200" />
+          <img data-slide hidden src={base + 'photos/68C6A519-D9BA-4FA9-92B2-219CE32710B6.png'} alt="孩子們觀看桌球比賽" width="1056" height="1408" />
+        </div>
+        <div class="carousel-controls" hidden>
+          <button type="button" data-prev aria-label="上一張照片">‹</button>
+          <span data-count>1 / 2</span>
+          <button type="button" data-next aria-label="下一張照片">›</button>
+          <button type="button" data-pause>暫停</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -126,4 +137,43 @@ const latest = results[0];
     .play-icon { transition: transform .18s ease; }
     .card:hover .play-icon, .cta:hover .play-icon { transform: rotate(-8deg) scale(1.08); }
   }
+  .hero-carousel { min-width: 0; }
+  .hero-carousel .photo-slot { aspect-ratio: 3 / 4; background: var(--soft); }
+  .hero-carousel .photo-slot img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
+  .hero-carousel [hidden] { display: none !important; }
+  .carousel-controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; }
+  .carousel-controls button { font: inherit; cursor: pointer; border: 1px solid var(--rule); border-radius: 12px; padding: 8px 14px; min-height: 44px; background: var(--soft); color: inherit; }
 </style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hero-carousel]').forEach((root) => {
+    const slides = Array.from(root.querySelectorAll<HTMLImageElement>('[data-slide]'));
+    const controls = root.querySelector<HTMLElement>('.carousel-controls')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+    let index = 0;
+    let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer: number | undefined;
+    function show(next: number) {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((slide, i) => { slide.hidden = i !== index; });
+      count.textContent = (index + 1) + ' / ' + slides.length;
+    }
+    function restart() {
+      window.clearInterval(timer);
+      pause.textContent = playing ? '暫停' : '播放';
+      if (playing && !root.matches(':hover') && !root.contains(document.activeElement) && !document.hidden) {
+        timer = window.setInterval(() => show(index + 1), 5000);
+      }
+    }
+    root.querySelector('[data-prev]')?.addEventListener('click', () => { show(index - 1); restart(); });
+    root.querySelector('[data-next]')?.addEventListener('click', () => { show(index + 1); restart(); });
+    pause.addEventListener('click', () => { playing = !playing; restart(); });
+    root.addEventListener('mouseenter', restart);
+    root.addEventListener('mouseleave', () => { window.setTimeout(restart, 0); });
+    root.addEventListener('focusin', restart);
+    root.addEventListener('focusout', () => { window.setTimeout(restart, 0); });
+    document.addEventListener('visibilitychange', restart);
+    controls.hidden = false;
+    restart();
+  });
+</script>
