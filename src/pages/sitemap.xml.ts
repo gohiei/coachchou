@@ -1,15 +1,15 @@
 // 網站地圖：列出所有頁面，讓 Google 知道要收錄哪些網址。
+// 不放 lastmod：網站每小時重建，日期天天變會讓 Google 不信任這個欄位。
 // 新增頁面時，記得也加到 site.ts 的 nav（這裡依 nav 產生）。
 import type { APIRoute } from 'astro';
 import { nav } from '../data/site';
 
 export const GET: APIRoute = ({ site }) => {
   const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-  const today = new Date().toISOString().slice(0, 10);
   const urls = nav
     .map((n) => {
       const loc = new URL(base + n.href, site).href;
-      return `  <url><loc>${loc}</loc><lastmod>${today}</lastmod></url>`;
+      return `  <url><loc>${loc}</loc></url>`;
     })
     .join('\n');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

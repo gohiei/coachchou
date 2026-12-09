@@ -18,21 +18,41 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(base + 'og-image.jpg', Astro.site).href;
 const homeUrl = new URL(base, Astro.site).href;
 
+// 結構化資料：一個「組織」加上兩個各自有完整地址的教室，Google 才認得出是兩個實體地點
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'SportsActivityLocation',
-  name: site.name,
-  url: homeUrl,
-  image: ogImage,
-  telephone: contact.mobile,
-  sameAs: [contact.facebook, contact.threads],
-  location: venues.map((v) => ({
-    '@type': 'Place',
-    name: `${site.name} ${v.name}`,
-    address: { '@type': 'PostalAddress', streetAddress: v.address, addressLocality: '台中市', addressCountry: 'TW' },
-  })),
+  '@graph': [
+    {
+      '@type': 'SportsOrganization',
+      '@id': homeUrl + '#org',
+      name: site.name,
+      url: homeUrl,
+      logo: ogImage,
+      image: ogImage,
+      telephone: contact.mobile,
+      sport: '桌球',
+      sameAs: [contact.facebook, contact.threads],
+      department: venues.map((v, i) => ({ '@id': `${homeUrl}#venue-${i + 1}` })),
+    },
+    ...venues.map((v, i) => ({
+      '@type': 'SportsActivityLocation',
+      '@id': `${homeUrl}#venue-${i + 1}`,
+      name: `${site.name} ${v.name}`,
+      url: homeUrl,
+      image: ogImage,
+      telephone: contact.mobile,
+      parentOrganization: { '@id': homeUrl + '#org' },
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: v.address.replace(/^台中市.{1,3}區/, ''),
+        addressLocality: v.district,
+        addressRegion: '台中市',
+        addressCountry: 'TW',
+      },
+    })),
+  ],
 };
----
+------
 
 <!doctype html>
 <html lang="zh-Hant">
