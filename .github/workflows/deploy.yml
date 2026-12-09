@@ -1,5 +1,5 @@
-# 每小時抓一次 Threads 貼文，重新建置網站並發布到 GitHub Pages。
-# push 到 main 或手動執行也會觸發。
+# 每小時檢查一次 Threads，只有教練發了新貼文（或刪文、改文字）才重新抓取、建置並發布到 GitHub Pages。
+# push 到 main 或手動執行則一定會重建。
 name: Build and deploy
 
 on:
@@ -19,7 +19,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 排程時先用一次輕量的 API 呼叫比對最新貼文，沒變動就到此為止，不重建網站
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - if: github.event_name == 'schedule'
+        uses: actions/checkout@v4
+      - if: github.event_name == 'schedule'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: check
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            node scripts/check-threads.mjs
+          else
+            echo "push 或手動執行，一律重建"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -73,7 +98,8 @@ jobs:
 
   deploy:
     needs: build
-    if: ${{ !cancelled() && needs.build.result != 'cancelled' }}
+    # 抓取失敗時 build 會標成失敗但仍產出網站，照常發布；build 被略過（沒新貼文）時不發布
+    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.build.result == 'failure') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
