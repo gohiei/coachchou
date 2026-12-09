@@ -24,8 +24,10 @@ const latest = results[0];
       </div>
       <div class="photo-stack" data-photo-stack role="region" aria-label="教室與比賽照片（點照片看下一張）" tabindex="0">
         <figure class="print is-0" data-print><img src={base + 'photos/hero.jpg'} alt="周教練與學員在教室合照" width="895" height="1200" /></figure>
-        <figure class="print is-1" data-print><img src={base + 'photos/68C6A519-D9BA-4FA9-92B2-219CE32710B6.png'} alt="孩子們觀看桌球比賽" width="1254" height="1254" /></figure>
-        <figure class="print is-2" data-print><img src={base + 'photos/IMG_9861.jpeg'} alt="周教練桌球教室活動照片 1" width="960" height="1706" /></figure>
+        <figure class="print is-1" data-print><img src={base + 'photos/future-stars-award.webp'} alt="全國未來之星個人賽前三名，學員手持季軍獎盃與獎狀" width="1254" height="1254" /></figure>
+        <figure class="print is-2" data-print><img src={base + 'photos/lohas-cup-awards.webp'} alt="全國樂活盃個人賽前三名，兩位學員展示獎牌" width="1254" height="1254" /></figure>
+        <figure class="print is-rest" data-print><img src={base + 'photos/68C6A519-D9BA-4FA9-92B2-219CE32710B6.png'} alt="孩子們觀看桌球比賽" width="1254" height="1254" /></figure>
+        <figure class="print is-rest" data-print><img src={base + 'photos/IMG_9861.jpeg'} alt="周教練桌球教室活動照片 1" width="960" height="1706" /></figure>
         <figure class="print is-rest" data-print><img src={base + 'photos/IMG_9922.jpeg'} alt="周教練桌球教室活動照片 2" width="960" height="1706" loading="lazy" /></figure>
         <figure class="print is-rest" data-print><img src={base + 'photos/IMG_9927.jpeg'} alt="周教練桌球教室活動照片 3" width="1706" height="960" loading="lazy" /></figure>
         <figure class="print is-rest" data-print><img src={base + 'photos/IMG_9977.jpeg'} alt="周教練桌球教室活動照片 4" width="1108" height="1477" loading="lazy" /></figure>
@@ -34,16 +36,6 @@ const latest = results[0];
   </header>
 
   <main>
-    <section aria-labelledby="award-posters-title">
-      <div class="container">
-        <h2 id="award-posters-title"><span class="play-icon" aria-hidden="true">🏆</span>學員得獎海報</h2>
-        <div class="award-posters">
-          <img src={base + 'photos/future-stars-award.webp'} alt="全國未來之星個人賽前三名，學員手持季軍獎盃與獎狀" width="1254" height="1254" loading="lazy" />
-          <img src={base + 'photos/lohas-cup-awards.webp'} alt="全國樂活盃個人賽前三名，兩位學員展示獎牌" width="1254" height="1254" loading="lazy" />
-        </div>
-      </div>
-    </section>
-
     {posts.length > 0 && (
       <section>
         <div class="container">
@@ -132,9 +124,6 @@ const latest = results[0];
   .parents .narrow { text-align: center; }
   .narrow { max-width: 720px; }
   .more { margin: 24px 0 0; text-align: center; }
-  .award-posters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 900px; margin-inline: auto; }
-  .award-posters img { display: block; width: 100%; height: auto; border-radius: 12px; }
-  @media (max-width: 600px) { .award-posters { grid-template-columns: 1fr; } }
   .latest { text-align: center; }
   .play-icon { display: inline-block; margin-inline-end: .4em; font-size: .9em; line-height: 1; vertical-align: -0.05em; letter-spacing: 0; background: none; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
