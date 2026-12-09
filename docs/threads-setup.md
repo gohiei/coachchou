@@ -1,6 +1,6 @@
 # Threads 動態牆設定說明
 
-網站是純靜態網頁。GitHub Actions 每小時用權杖抓一次 @tabletennischou 的貼文，重新建置網站後發布到 GitHub Pages。權杖只存在 GitHub Secrets，不會出現在程式碼或網頁上。
+網站是純靜態網頁。GitHub Actions 每小時用權杖檢查一次 @tabletennischou 的貼文，有新貼文（或刪文、改文字）才重新建置網站並發布到 GitHub Pages，沒變動就不重建。權杖只存在 GitHub Secrets，不會出現在程式碼或網頁上。
 
 整個設定只需要做一次，大約 15～20 分鐘。
 
@@ -53,7 +53,7 @@ App 密鑰在「應用程式設定 → 基本資料」。回傳結果裡的 `acc
 
 1. 到 repo 的 **Actions → Build and deploy → Run workflow** 手動跑一次。
 2. 成功後網站的「教練動態」會出現最新貼文。
-3. 之後每小時自動更新；每月 1 日會自動續期權杖。
+3. 之後每小時自動檢查，有新貼文才更新；每月 1 日會自動續期權杖。
 
 ## 出問題時
 
