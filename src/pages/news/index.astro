@@ -8,8 +8,25 @@ import { contact } from '../../data/site';
   <main>
     <div class="container page-head">
       <h1>教練動態</h1>
-      <p class="lead">教練在 Threads 的最新貼文，每小時自動更新。也可以追蹤 <a href={contact.facebook} target="_blank" rel="noopener">Facebook 粉專</a>。</p>
+      <p class="lead">教練的訓練分享與 Threads 最新貼文，每小時同步 Threads 動態。也可以追蹤 <a href={contact.facebook} target="_blank" rel="noopener">Facebook 粉專</a>。</p>
     </div>
+    <section aria-labelledby="training-20261210">
+      <div class="container">
+        <article class="training-post">
+          <video controls playsinline preload="metadata" aria-label="孩子桌球基本功與接發球訓練影片">
+            <source src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'videos/training-2026-12-10.mp4'} type="video/mp4" />
+            您的瀏覽器不支援影片播放。
+          </video>
+          <div>
+            <time datetime="2026-12-10">2026年12月10日</time>
+            <h2 id="training-20261210">🏓 打好基本功，才能讓技術轉化為戰術！</h2>
+            <p>孩子透過正反手銜接、空間感、步伐調整與接發球的結合，逐步建立實戰能力。訓練不只是把球打回去，更是學習判斷、反應與思考。透過反覆練習與耐心修正，讓孩子打出興趣、建立信心，看見自己的進步！</p>
+            <p>想讓孩子體驗桌球的樂趣？歡迎 <a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗</a>。</p>
+            <p class="tags">#周教練桌球教室 #台中桌球 #兒童桌球</p>
+          </div>
+        </article>
+      </div>
+    </section>
     <section>
       <div class="container">
         <ThreadsFeed username="tabletennischou" />
@@ -17,3 +34,11 @@ import { contact } from '../../data/site';
     </section>
   </main>
 </Base>
+
+<style>
+  .training-post { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 24px; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 20px; }
+  .training-post video { display: block; width: 100%; max-height: 500px; background: #171717; border-radius: 12px; }
+  .training-post p { line-height: 1.8; }
+  .training-post time, .tags { color: var(--accent); font-size: 0.9rem; }
+  @media (max-width: 600px) { .training-post { grid-template-columns: 1fr; padding: 14px; gap: 14px; } .training-post video { max-height: 440px; } }
+</style>
