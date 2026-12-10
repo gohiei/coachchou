@@ -10,6 +10,29 @@ import { contact } from '../../data/site';
       <h1>教練動態</h1>
       <p class="lead">教練的訓練分享與 Threads 最新貼文，每小時同步 Threads 動態。也可以追蹤 <a href={contact.facebook} target="_blank" rel="noopener">Facebook 粉專</a>。</p>
     </div>
+    <section aria-labelledby="training-20261211">
+      <div class="container">
+        <article class="training-post">
+          <div class="training-videos">
+            <video controls playsinline preload="metadata" aria-label="桌球基本功訓練影片一">
+              <source src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'videos/training-2026-12-11-1.mp4'} type="video/mp4" />
+              您的瀏覽器不支援影片播放。
+            </video>
+            <video controls playsinline preload="metadata" aria-label="桌球基本功訓練影片二">
+              <source src={import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'videos/training-2026-12-11-2.mp4'} type="video/mp4" />
+              您的瀏覽器不支援影片播放。
+            </video>
+          </div>
+          <div>
+            <time datetime="2026-12-11">2026年12月11日</time>
+            <h2 id="training-20261211">🏓 從基本功到比賽實戰</h2>
+            <p>桌球基本功不只是動作的反覆練習，更需要體能、身體素質、運動神經與協調性的相互配合。每個孩子的條件不同，透過持續訓練、調整與修正，逐步建立適合自己的技術與戰術，並將基本功靈活運用在比賽中。讓每一次練習，都成為孩子成長與進步的累積。</p>
+            <p>想讓孩子體驗桌球的樂趣？歡迎 <a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗</a>。</p>
+            <p class="tags">#周教練桌球教室 #基本功 #桌球訓練</p>
+          </div>
+        </article>
+      </div>
+    </section>
     <section aria-labelledby="training-20261210">
       <div class="container">
         <article class="training-post">
@@ -37,6 +60,7 @@ import { contact } from '../../data/site';
 
 <style>
   .training-post { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 24px; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 20px; }
+  .training-videos { display: grid; gap: 12px; }
   .training-post video { display: block; width: 100%; max-height: 500px; background: #171717; border-radius: 12px; }
   .training-post p { line-height: 1.8; }
   .training-post time, .tags { color: var(--accent); font-size: 0.9rem; }
