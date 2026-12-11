@@ -42,7 +42,7 @@ const fmt = new Intl.DateTimeFormat('zh-TW', {
                   <span class="play" aria-hidden="true">▶</span>
                 </a>
               ) : (
-                <a class="media" href={p.permalink ?? profileUrl} target="_blank" rel="noopener">
+                <a class="media" href={p.permalink ?? profileUrl} target="_blank" rel="noopener" aria-label="在 Threads 查看貼文">
                   <img src={base + p.media[0].src} alt={p.media[0].alt} loading="lazy" />
                   {p.media.length > 1 && <span class="badge count">+{p.media.length - 1}</span>}
                 </a>

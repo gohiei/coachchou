@@ -35,7 +35,7 @@ const awardPhotos = ['', '', '', '', '夢想運動聯盟桌球積分賽', 'PingP
           </table>
         </div>
         <figure class="award">
-          <img src={`${base}photos/award-bmtt-2026.jpg`} alt="石允碩在 2026 BMTT 未來之星雲林總決賽領獎" width="1200" height="684" loading="lazy" />
+          <img src={`${base}photos/award-bmtt-2026.webp`} alt="石允碩在 2026 BMTT 未來之星雲林總決賽領獎" width="1200" height="684" loading="lazy" />
           <figcaption>2026/10/25 未來之星雲林總決賽，男生 U10 組第五名</figcaption>
         </figure>
       </div>
@@ -48,7 +48,7 @@ const awardPhotos = ['', '', '', '', '夢想運動聯盟桌球積分賽', 'PingP
         <ul class="gallery">
           {awardPhotos.map((p, i) => (
             <li>
-              <img src={`${base}photos/awards/${String(i + 1).padStart(2, '0')}.jpg`} alt={p || '學員比賽領獎'} width="720" height="720" loading="lazy" />
+              <img src={`${base}photos/awards/${String(i + 1).padStart(2, '0')}.webp`} alt={p ? '' : '學員比賽領獎'} width="600" height="600" loading="lazy" />
               {p && <span>{p}</span>}
             </li>
           ))}
@@ -86,7 +86,7 @@ const awardPhotos = ['', '', '', '', '夢想運動聯盟桌球積分賽', 'PingP
   .gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); }
   @media (max-width: 860px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 640px) { .gallery { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
-  .gallery li { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+  .gallery li { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
   .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
   .gallery span { position: absolute; left: 8px; right: 8px; bottom: 8px; background: rgb(250 248 245 / 0.92); color: var(--accent); font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .quote { margin: 0; }

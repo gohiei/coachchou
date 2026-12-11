@@ -42,14 +42,28 @@ async function getJson(url) {
   return body;
 }
 
-const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
+// 圖片縮到長邊 800px 以內（卡片最寬約 300px，800 已夠高解析度螢幕用），省下載量。
+// sharp 是 Astro 的相依套件，npm ci 後就有；載入失敗時保留原圖。
+let sharp = null;
+try { sharp = (await import('sharp')).default; } catch { console.warn('找不到 sharp，圖片不縮圖。'); }
+async function shrink(file) {
+  if (!sharp || file.endsWith('.gif')) return;
+  try {
+    const buf = await sharp(file).rotate().resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+    await writeFile(file, buf);
+  } catch (err) {
+    console.warn(`縮圖失敗 ${path.basename(file)}：${err.message}`);
+  }
+}
+
 
 async function download(url, name) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`下載圖片失敗 ${res.status}`);
   const type = (res.headers.get('content-type') || 'image/jpeg').split(';')[0];
-  const file = name + (EXT[type] || '.jpg');
+  const file = name + (type === 'image/gif' ? '.gif' : '.jpg');
   await writeFile(path.join(MEDIA_DIR, file), Buffer.from(await res.arrayBuffer()));
+  await shrink(path.join(MEDIA_DIR, file));
   return `threads-media/${file}`;
 }
 
@@ -73,6 +87,7 @@ async function videoPoster(url, name) {
       return null;
     }
     framesPicked += 1;
+    await shrink(path.join(MEDIA_DIR, file));
     return `threads-media/${file}`;
   } finally {
     await rm(dir, { recursive: true, force: true });

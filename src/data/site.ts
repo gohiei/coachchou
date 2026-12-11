@@ -180,7 +180,7 @@ export const faq = [
 export const nav = [
   { href: '', label: '首頁' },
   { href: 'about/', label: '關於教練' },
-  { href: 'courses/', label: '課程與收費' },
+  { href: 'courses/', label: '課程方案' },
   { href: 'results/', label: '學員成果' },
   { href: 'news/', label: '教練動態' },
   { href: 'contact/', label: '聯絡預約' },
