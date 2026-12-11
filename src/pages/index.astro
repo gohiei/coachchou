@@ -8,6 +8,17 @@ import posts from '../data/threads.json';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const latest = results[0];
+// 首頁疊放相片：每張都有 480 / 900 兩種寬度的 WebP，瀏覽器依螢幕挑；看得到的前三張立刻載入
+const stack = [
+  { src: 'hero', w: 671, h: 900, alt: '周教練與學員在教室合照' },
+  { src: 'future-stars-award', w: 900, h: 900, alt: '全國未來之星個人賽前三名，學員手持季軍獎盃與獎狀' },
+  { src: 'lohas-cup-awards', w: 900, h: 900, alt: '全國樂活盃個人賽前三名，兩位學員展示獎牌' },
+  { src: '68C6A519-D9BA-4FA9-92B2-219CE32710B6', w: 900, h: 900, alt: '孩子們觀看桌球比賽' },
+  { src: 'IMG_9861', w: 506, h: 900, alt: '周教練桌球教室活動照片 1' },
+  { src: 'IMG_9922', w: 506, h: 900, alt: '周教練桌球教室活動照片 2' },
+  { src: 'IMG_9927', w: 900, h: 506, alt: '周教練桌球教室活動照片 3' },
+  { src: 'IMG_9977', w: 675, h: 900, alt: '周教練桌球教室活動照片 4' },
+];
 ---
 
 <Base>
@@ -23,14 +34,21 @@ const latest = results[0];
         </p>
       </div>
       <div class="photo-stack" data-photo-stack role="region" aria-label="教室與比賽照片（點照片看下一張）" tabindex="0">
-        <figure class="print is-0" data-print><img src={base + 'photos/hero.jpg'} alt="周教練與學員在教室合照" width="895" height="1200" /></figure>
-        <figure class="print is-1" data-print><img src={base + 'photos/future-stars-award.webp'} alt="全國未來之星個人賽前三名，學員手持季軍獎盃與獎狀" width="1254" height="1254" /></figure>
-        <figure class="print is-2" data-print><img src={base + 'photos/lohas-cup-awards.webp'} alt="全國樂活盃個人賽前三名，兩位學員展示獎牌" width="1254" height="1254" /></figure>
-        <figure class="print is-rest" data-print><img src={base + 'photos/68C6A519-D9BA-4FA9-92B2-219CE32710B6.png'} alt="孩子們觀看桌球比賽" width="1254" height="1254" /></figure>
-        <figure class="print is-rest" data-print><img src={base + 'photos/IMG_9861.jpeg'} alt="周教練桌球教室活動照片 1" width="960" height="1706" /></figure>
-        <figure class="print is-rest" data-print><img src={base + 'photos/IMG_9922.jpeg'} alt="周教練桌球教室活動照片 2" width="960" height="1706" loading="lazy" /></figure>
-        <figure class="print is-rest" data-print><img src={base + 'photos/IMG_9927.jpeg'} alt="周教練桌球教室活動照片 3" width="1706" height="960" loading="lazy" /></figure>
-        <figure class="print is-rest" data-print><img src={base + 'photos/IMG_9977.jpeg'} alt="周教練桌球教室活動照片 4" width="1108" height="1477" loading="lazy" /></figure>
+        {stack.map((ph, i) => (
+          <figure class={`print ${i < 3 ? 'is-' + i : 'is-rest'}`} data-print>
+            <img
+              src={`${base}photos/${ph.src}-900.webp`}
+              srcset={`${base}photos/${ph.src}-480.webp 480w, ${base}photos/${ph.src}-900.webp 900w`}
+              sizes="(max-width: 760px) 80vw, 340px"
+              alt={ph.alt}
+              width={ph.w}
+              height={ph.h}
+              loading={i < 3 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : undefined}
+              decoding="async"
+            />
+          </figure>
+        ))}
       </div>
     </div>
   </header>
@@ -39,7 +57,7 @@ const latest = results[0];
     {posts.length > 0 && (
       <section>
         <div class="container">
-          <h2><span class="play-icon" aria-hidden="true">📣</span>教練動態</h2>
+          <h2>教練動態</h2>
           <ThreadsFeed username="tabletennischou" limit={10} marquee />
           <p class="more"><a href={base + 'news/'}>看全部動態 →</a></p>
         </div>
@@ -48,7 +66,7 @@ const latest = results[0];
 
     <section>
       <div class="container">
-        <h2><span class="play-icon" aria-hidden="true">🌱</span>為什麼讓孩子學桌球</h2>
+        <h2>為什麼讓孩子學桌球</h2>
         <ul class="cards">
           {sellingPoints.map((s) => (
             <li class="card">
@@ -62,7 +80,7 @@ const latest = results[0];
 
     <section class="parents">
       <div class="container narrow">
-        <h2><span class="play-icon" aria-hidden="true">💡</span>孩子放學後只會滑手機、看 3C？</h2>
+        <h2>孩子放學後只會滑手機、看 3C？</h2>
         <p>從基本功、球感訓練開始，慢慢建立專注力、自信與運動習慣。每週三次以上、每次 90 分鐘以上，三個月後我們一起驗收孩子的進步。</p>
         <p class="muted">球館提供個別班與團課，每日開放，可以依孩子的時間自由安排。</p>
       </div>
@@ -70,7 +88,7 @@ const latest = results[0];
 
     <section>
       <div class="container">
-        <h2><span class="play-icon" aria-hidden="true">🏓</span>課程</h2>
+        <h2>課程</h2>
         <ul class="cards">
           {courses.map((c) => (
             <li class="card">
@@ -80,13 +98,13 @@ const latest = results[0];
             </li>
           ))}
         </ul>
-        <p class="more"><a href={base + 'courses/'}>課程與收費方式 →</a></p>
+        <p class="more"><a href={base + 'courses/'}>看課程方案 →</a></p>
       </div>
     </section>
 
     <section>
       <div class="container narrow">
-        <h2><span class="play-icon" aria-hidden="true">🏆</span>最新成績</h2>
+        <h2>最新成績</h2>
         <div class="card latest">
           <p class="muted">{latest.date.replace(/-/g, '/')}・{latest.event}</p>
           <h3><span class="play-icon" aria-hidden="true">🏅</span>{latest.student}　{latest.group} {latest.rank}</h3>
@@ -97,14 +115,14 @@ const latest = results[0];
 
     <section class="soft">
       <div class="container">
-        <h2><span class="play-icon" aria-hidden="true">💬</span>家長評價</h2>
+        <h2>家長評價</h2>
         <GoogleReviews />
       </div>
     </section>
 
     <section>
       <div class="container">
-        <h2><span class="play-icon" aria-hidden="true">📍</span>兩間教室</h2>
+        <h2>兩間教室</h2>
         <div class="cards">
           {venues.map((v) => <Venue venue={v} />)}
         </div>
@@ -133,7 +151,7 @@ const latest = results[0];
   /* 首頁照片：像桌上疊放的實體相片，自動換張，無控制按鈕 */
   .photo-stack { position: relative; min-width: 0; aspect-ratio: 4 / 5; container-type: size; cursor: pointer; outline: none; }
   @media (max-width: 760px) { .photo-stack { aspect-ratio: 1 / 1; margin-inline: 8px; } }
-  .photo-stack:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 8px; }
+  .photo-stack:focus-visible { outline-offset: 6px; }
   .print { position: absolute; top: 50%; left: 50%; margin: 0; padding: 10px 10px 34px; background: #fffdf8; box-shadow: 0 1px 2px rgba(41,37,36,.12), 0 14px 30px -12px rgba(41,37,36,.35); transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); transition: transform .9s cubic-bezier(.2,.7,.2,1), opacity .9s ease; }
   .print img { display: block; width: auto; height: auto; max-width: calc(100cqw - 56px); max-height: calc(100cqh - 84px); }
   .print.is-0 { --rot: -2deg; z-index: 3; }

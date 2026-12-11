@@ -4,14 +4,14 @@ import { coach, site } from '../../data/site';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // 依年份由新到舊排列；沒有年份的放最後
 const honors = [
-  { src: 'honor-2009-taichung.jpg', h: 1600, alt: '2009 臺中市表揚推行體育有功人員' },
-  { src: 'coach-brazil-2005.jpg', h: 900, alt: '2005 巴西世界盃，擔任中華隊教練' },
-  { src: 'coach-president-2005.jpg', h: 900, alt: '2005 中華代表隊獲總統召見' },
-  { src: 'cert-2005.jpg', h: 911, alt: '2005 世界輪椅暨截肢者運動會 中華隊教練證明書' },
-  { src: 'cert-2005-netherlands.jpg', h: 900, alt: '2005 荷蘭國際殘障桌球公開賽 中華台北隊教練證明書' },
-  { src: 'cert-2004.jpg', h: 900, alt: '2004 義大利艾特納盃 中華隊教練證明書' },
-  { src: 'cert-2001-osaka.jpg', h: 900, alt: '2001 日本大阪遠南殘障桌球錦標賽 中華隊教練證明書' },
-  { src: 'union-board.jpg', h: 900, alt: '殘障體育工會理事合影' },
+  { src: 'honor-2009-taichung.webp', h: 800, alt: '2009 臺中市表揚推行體育有功人員' },
+  { src: 'coach-brazil-2005.webp', h: 600, alt: '2005 巴西世界盃，擔任中華隊教練' },
+  { src: 'coach-president-2005.webp', h: 600, alt: '2005 中華代表隊獲總統召見' },
+  { src: 'cert-2005.webp', h: 600, alt: '2005 世界輪椅暨截肢者運動會 中華隊教練證明書' },
+  { src: 'cert-2005-netherlands.webp', h: 600, alt: '2005 荷蘭國際殘障桌球公開賽 中華台北隊教練證明書' },
+  { src: 'cert-2004.webp', h: 600, alt: '2004 義大利艾特納盃 中華隊教練證明書' },
+  { src: 'cert-2001-osaka.webp', h: 600, alt: '2001 日本大阪遠南殘障桌球錦標賽 中華隊教練證明書' },
+  { src: 'union-board.webp', h: 600, alt: '殘障體育工會理事合影' },
 ]
 ---
 
@@ -19,7 +19,7 @@ const honors = [
   <main>
     <section>
       <div class="container about">
-        <div class="photo-slot has-img"><img src={base + 'photos/coach.jpg'} alt="周教練在比賽場邊指導選手" width="900" height="1200" /></div>
+        <div class="photo-slot has-img"><img src={base + 'photos/coach.webp'} alt="周教練在比賽場邊指導選手" width="675" height="900" fetchpriority="high" /></div>
         <div>
           <p class="muted">{site.name}</p>
           <h1>{coach.name} 教練</h1>
@@ -60,7 +60,7 @@ const honors = [
           {honors.map((h) => (
             <li>
               <figure>
-                <img src={base + 'photos/' + h.src} alt={h.alt} width="1200" height={h.h} loading="lazy" />
+                <img src={base + 'photos/' + h.src} alt="" width={h.h === 800 ? 600 : 800} height={h.h} loading="lazy" />
                 <figcaption>{h.alt}</figcaption>
               </figure>
             </li>

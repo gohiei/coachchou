@@ -13,7 +13,7 @@ colors:
   line: "#e7e5e4"          # --line 卡片外框、頁首下緣
   rule: "#d6d3d1"          # --rule 虛線分隔
   primary: "#166534"       # --accent 深綠：按鈕、連結、h2、品牌字
-  primary-soft: "#ecf3ec"  # --accent-soft 已定義，目前未使用
+  primary-soft: "#ecf3ec"  # --accent-soft 次要按鈕 hover 底色
   on-primary: "#ffffff"
   todo: "#a16207"          # --todo 待補內容標籤文字與虛線框
   todo-bg: "#fef6e0"       # --todo-bg 待補內容標籤底
@@ -38,6 +38,7 @@ typography:
     fontWeight: 700
     letterSpacing: 0.02em
     color: "{colors.primary}"
+    mobileFontSize: 1.25rem   # ≤640px
     decoration: "前後加「— 」「 —」，置中"
   card-h3:
     fontFamily: "{typography.serif}"
@@ -97,8 +98,7 @@ spacing:
 rounded:
   sm: 8px              # 焦點外框
   md: 12px             # 影片、地圖 iframe
-  card: 14px           # .card、相簿格
-  lg: 16px             # --radius：動態卡、榮譽照片框、成績表格
+  lg: 16px             # --radius：所有卡片、相簿格、動態卡、榮譽照片框、成績表格
   arch: "240px 240px 16px 16px"  # 拱門形照片框 .photo-slot
   full: 999px          # 按鈕、選單、分頁籤、徽章
 
@@ -115,13 +115,18 @@ components:
     textColor: "{colors.primary}"
     border: "1px solid {colors.primary}"
     rounded: "{rounded.full}"
+    hover: "背景 {colors.primary-soft}"
+  focus-ring:         # 全站 :focus-visible
+    outline: "2px solid {colors.primary}"
+    outlineOffset: 3px
+    rounded: "{rounded.sm}"
   button-sm:          # .cta.small（頁首「預約免費試上」）
     padding: 7px 18px
     typography: "{typography.button-sm}"
   card:               # .card
     backgroundColor: "{colors.surface}"
     border: "1px solid {colors.line}"
-    rounded: "{rounded.card}"
+    rounded: "{rounded.lg}"
     padding: "{spacing.card-pad}"
   photo-arch:         # .photo-slot
     rounded: "{rounded.arch}"
@@ -176,7 +181,7 @@ components:
 
 ### Brand
 - **深綠**（`{colors.primary}` #166534）：主要按鈕、連結、h2、品牌字、目前頁的導覽、表格標題、試上流程編號、選中的分頁籤。白字放在深綠上對比 7.1:1。
-- **淡綠**（`{colors.primary-soft}` #ecf3ec）：已定義但沒用到，可以留給之後的提示框或選中狀態底色。
+- **淡綠**（`{colors.primary-soft}` #ecf3ec）：次要按鈕（`.cta.ghost`）的 hover 底色。
 
 ### Surface
 - **和紙底**（`{colors.canvas}` #faf8f5）：整站背景、頁首（94% 不透明 + 模糊）。
@@ -187,7 +192,7 @@ components:
 ### Text
 - **墨**（`{colors.ink}` #1c1917）：標題與內文。
 - **次要**（`{colors.muted}` #57534e）：引言 `.lead`、卡片說明、FAQ 回答。
-- **淡**（`{colors.faint}` #78716c）：日期、註腳、版權。注意：放在 `{colors.soft}` 上只有 4.2:1，小字不夠 WCAG AA，淺米底上的小字請改用 `{colors.muted}`。
+- **淡**（`{colors.faint}` #78716c）：日期、註腳，只放在和紙底或白底上（4.5:1 以上）。放在 `{colors.soft}` 淺米底上只有 4.2:1，不夠 WCAG AA，淺米底上的小字（例如頁尾版權）一律用 `{colors.muted}`。
 
 ### Lines
 - **外框**（`{colors.line}` #e7e5e4）：卡片、頁首下緣、表格外框，實線。
@@ -200,16 +205,16 @@ components:
 ## Typography
 
 ### Font Family
-- **Noto Serif TC**（600、700）：h1、h2、h3、品牌字、頁尾標題、數字（評分、流程編號）。
+- **Noto Serif TC**（700）：h1、h2、h3、品牌字、頁尾標題、數字（評分、流程編號）。
 - **Noto Sans TC**（400、500、700）：內文、導覽、按鈕、表格。
-- 兩者都從 Google Fonts 載入，`display=swap`。
+- 兩者都從 Google Fonts 非同步載入（`preload` + `onload`），`display=swap`，字型到之前先用系統字，不擋住第一次畫面。只載入用到的字重。
 
 ### Hierarchy
 
 | Token | 字級 | 字重 | 行高 | 字距 | 用途 |
 |---|---|---|---|---|---|
 | `{typography.display-h1}` | clamp(1.7rem, 4.6vw, 2.4rem) | 700 serif | 1.45 | 0.02em | 首頁標語、各頁標題（內頁置中深綠） |
-| `{typography.section-h2}` | 1.4rem | 700 serif | — | 0.02em | 段落標題，置中、深綠、前後破折號 |
+| `{typography.section-h2}` | 1.4rem（手機 1.25rem） | 700 serif | — | 0.02em | 段落欄目名，置中、深綠、前後破折號，不加表情符號 |
 | `{typography.card-h3}` | 1.1rem | 700 serif | — | 0.02em | 卡片標題、小節標題 |
 | `{typography.stat}` | 1.8rem | 700 serif | — | — | Google 評分數字 |
 | `{typography.body}` | 1rem | 400 | 1.85 | — | 內文 |
@@ -222,6 +227,8 @@ components:
 
 ### Principles
 - 標題一律襯線字，內文一律黑體，不要混用。
+- 段落欄目名（h2）不加表情符號，靠襯線字和破折號撐起雜誌感；表情符號只留在按鈕、卡片小標和手機底部列。
+- 文章型內容（例如教練動態的貼文標題）靠左、不加破折號，字級 1.25rem；「— —」只給段落欄目名。
 - 中文字距稍微放寬（0.02–0.12em），越小的字放越寬。
 - 內文行高 1.85，卡片內的短文字可以降到 1.6–1.8，但不要低於 1.6。
 - 最小字級 0.78rem（相簿徽章），一般說明文字不要小於 0.82rem。
@@ -258,8 +265,7 @@ components:
 |---|---|---|
 | `{rounded.full}` | 999px | 按鈕、選單鈕、分頁籤、待補標籤、照片徽章 |
 | `{rounded.arch}` | 240px 240px 16px 16px | 拱門形照片框（教練照） |
-| `{rounded.lg}` | 16px | 動態卡、教練動態影片文章、榮譽照片框、成績表格、得獎大照 |
-| `{rounded.card}` | 14px | `.card`、相簿格 |
+| `{rounded.lg}` | 16px | 所有卡片（`.card`）、相簿格、動態卡、教練動態文章、榮譽照片框、成績表格、得獎大照 |
 | `{rounded.md}` | 12px | 影片、地圖 |
 | `{rounded.sm}` | 8px | 焦點外框 |
 | 圓形 | 50% | 流程編號、評論頭像、影片播放鈕 |
@@ -272,7 +278,7 @@ components:
 - **`button-sm`**（`.cta.small`）：頁首右上的預約按鈕，≤860px 隱藏（由手機底部列取代）。
 
 ### Cards
-- **`card`**：白底、1px 實線外框、14px 圓角、22px 內距。標題用 serif h3，說明用 `{colors.muted}`。
+- **`card`**：白底、1px 實線外框、16px 圓角（`--radius`）、22px 內距。標題用 serif h3，說明用 `{colors.muted}`。
 - **動態卡**（`ThreadsFeed`）：無內距，上方照片（正方形，跑馬燈內 4:3），下方文字最多 6 行（跑馬燈 4 行），底部日期與「在 Threads 查看」。
 - **教練動態文章**（`.training-post`）：左影片（最寬 280px）右文字，白底 16px 圓角，≤600px 改上下排。
 - **教室卡**（`Venue`）：教室名 + 區、地址、Google 地圖連結、虛線分隔的時段表；聯絡頁額外嵌入地圖。
@@ -280,7 +286,14 @@ components:
 ### Photos
 - **拱門框**（`.photo-slot`）：教練照等人物照片，沒照片時顯示灰底提示文字。
 - **疊放相紙**（`.photo-stack`）：首頁主視覺，三張微旋轉疊放，每 5 秒換張、點擊換下一張，滑鼠停留時暫停，尊重 `prefers-reduced-motion`。
-- **相簿格**：正方形裁切、14px 圓角，可在底部疊一個和紙底的賽事名稱膠囊。
+- **相簿格**：正方形裁切、16px 圓角，可在底部疊一個和紙底的賽事名稱膠囊。
+
+### Photos & Video files
+- 照片一律轉成 **WebP**，長邊不超過實際顯示需要：卡片／相簿 600–800px、教練照 900px、得獎大照 1200px。
+- 首頁疊放相片每張準備 `-480.webp` 與 `-900.webp`，用 `srcset` 讓瀏覽器挑；看得到的前三張立刻載入，其他 `loading="lazy"`。
+- 照片與標題說明（figcaption）相同時，`alt` 留空，避免螢幕閱讀器念兩次。
+- 影片一律加封面圖 `poster`（`node scripts/make-posters.mjs` 產生同檔名 .jpg），`preload="none"`。
+- Threads 圖片由同步腳本自動縮到長邊 800px。
 
 ### Navigation
 - **頁首**：sticky，高 68px。左邊 🏓 + 品牌字（serif、深綠），右邊導覽 + 預約按鈕。目前頁：深綠粗體 + 虛線底線。
@@ -293,7 +306,10 @@ components:
 - **試上流程**：卡片 + 深綠圓形編號。
 
 ### Badges
-- **待補**（`.todo`）：黃色虛線膠囊，讓暫定資料在網站上一眼看得出來。
+- **待補**（`.todo`）：黃色虛線膠囊，只在開發中標示暫定資料；正式上線的頁面不應出現，資料補不到就先拿掉該段。
+
+### Favicon
+- `public/favicon.svg`：深綠圓角方塊、和紙色球拍與球；`apple-touch-icon.png` 180px 由同一個 SVG 產生。
 
 ## Do's and Don'ts
 
@@ -305,12 +321,16 @@ components:
 - 照片要放真實的教室、學員、比賽照（教練 FB 或已授權來源），附上具體的 alt 說明。
 - 新頁面沿用 `Base.astro` 的 CSS 變數，不要寫死色碼。
 - 小字放在淺米底上時用 `{colors.muted}`，確保對比 ≥ 4.5:1。
+- 新照片先轉 WebP、縮到需要的尺寸再放進 `public/photos/`；影片要有封面圖。
+- 只有圖片的連結要加 `aria-label` 說明會去哪裡。
 
 ### Don't
 - 不要加第二個品牌色（例如紅、橘、藍）；星星的 `{colors.star}` 只限評價使用。
 - 不要用重陰影、漸層、霓虹或大面積深色背景。
 - 不要用直角按鈕或方形大圖框。
-- 不要顯示課程價格，只說明方案與收費方式。
+- 不要顯示課程價格，只說明方案與收費方式（導覽列叫「課程方案」）。
+- 段落欄目名（h2）不要加表情符號。
+- 不要把原尺寸手機照片（JPG/PNG 數 MB）直接放上網站。
 - 不要放 AI 生成的海報或得獎圖，也不要放有身分證字號的證書照片。
 - 不要用圖庫照片或卡通插圖取代真實照片。
 - 不要為了「改風格」而改版面；版面調整要先經過 Chuck 同意。
@@ -339,9 +359,6 @@ components:
 
 ## Known Gaps
 
-- 卡片圓角有 14px（`.card`）和 16px（`--radius`）兩種，尚未統一。
-- `{colors.primary-soft}` 已定義但未使用。
-- 沒有統一的 `:focus-visible` 樣式，鍵盤操作時只有瀏覽器預設外框。
-- 沒有 favicon；品牌標誌目前是 🏓 表情符號 + 文字。
-- 標題裡的表情符號（📣🌱💡🏆…）使用不一致：首頁有、內頁沒有。
 - 沒有深色模式（`color-scheme: light` 固定淺色）。
+- 品牌字前的 🏓 仍是表情符號，各平台長相不同；之後可改用 favicon 同款的 SVG 球拍。
+- 聯絡頁的聯絡方式卡片用 h3，但前面沒有 h2，標題層級跳了一階。
