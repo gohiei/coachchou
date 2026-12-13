@@ -11,6 +11,23 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       <h1>教練動態</h1>
       <p class="lead">教練的訓練分享與 Threads 最新貼文，每小時同步 Threads 動態。也可以追蹤 <a href={contact.facebook} target="_blank" rel="noopener">Facebook 粉專</a>。</p>
     </div>
+    <section aria-labelledby="training-20261214">
+      <div class="container">
+        <article class="training-post">
+          <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-14.jpg'} aria-label="孩子桌球實戰比賽影片">
+            <source src={base + 'videos/training-2026-12-14.mp4'} type="video/mp4" />
+            您的瀏覽器不支援影片播放。
+          </video>
+          <div>
+            <time datetime="2026-12-14">2026年12月14日</time>
+            <h2 id="training-20261214">🏓 您希望孩子不只會打球，更能勇敢面對挫折嗎？</h2>
+            <p>從影片中的實戰對抗，孩子學習空間感、反應力、情緒管理與戰術思考。每一次失誤都是成長的機會，每一次堅持都是自信的累積。這個寒假，讓孩子遠離手機、愛上運動，在快樂學習中培養面對挑戰的勇氣！</p>
+            <p>台中周教練桌球教室，零基礎也能參加！歡迎 <a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗課</a>。</p>
+            <p class="tags">#寒假桌球營 #小班教學 #快樂學習 #培養自信</p>
+          </div>
+        </article>
+      </div>
+    </section>
     <section aria-labelledby="training-20261211">
       <div class="container">
         <article class="training-post">
