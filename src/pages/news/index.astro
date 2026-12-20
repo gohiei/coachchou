@@ -11,6 +11,23 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       <h1>教練動態</h1>
       <p class="lead">教練的訓練分享與 Threads 最新貼文，每小時同步 Threads 動態。也可以追蹤 <a href={contact.facebook} target="_blank" rel="noopener">Facebook 粉專</a>。</p>
     </div>
+    <section aria-labelledby="training-20261220">
+      <div class="container">
+        <article class="training-post">
+          <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-20.jpg'} aria-label="孩子從8比10落後到逆轉獲勝的桌球比賽影片">
+            <source src={base + 'videos/training-2026-12-20.mp4'} type="video/mp4" />
+            您的瀏覽器不支援影片播放。
+          </video>
+          <div>
+            <time datetime="2026-12-20">2026年12月20日</time>
+            <h2 id="training-20261220">🏓 從8比8到8比10落後，再到逆轉獲勝！</h2>
+            <p>比賽不只是技術的較量，更是心理素質與抗壓能力的考驗。孩子在落後時不放棄，穩定情緒、調整節奏，一分一分追趕，展現堅持與自信。透過每一次實戰，累積經驗、磨練心態，讓孩子在逆境中學習成長！</p>
+            <p>📣 歡迎 <a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗課</a>！</p>
+            <p class="tags">#周教練桌球教室 #心理抗壓 #永不放棄 #比賽經驗</p>
+          </div>
+        </article>
+      </div>
+    </section>
     <section aria-labelledby="training-20261219">
       <div class="container">
         <article class="training-post">
