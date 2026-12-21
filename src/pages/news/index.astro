@@ -11,6 +11,23 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       <h1>教練動態</h1>
       <p class="lead">教練的訓練分享與 Threads 最新貼文，每小時同步 Threads 動態。也可以追蹤 <a href={contact.facebook} target="_blank" rel="noopener">Facebook 粉專</a>。</p>
     </div>
+    <section aria-labelledby="training-20261221">
+      <div class="container">
+        <article class="training-post">
+          <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-21.jpg'} aria-label="桌球動作轉換與連續銜接訓練示範影片">
+            <source src={base + 'videos/training-2026-12-21.mp4'} type="video/mp4" />
+            您的瀏覽器不支援影片播放。
+          </video>
+          <div>
+            <time datetime="2026-12-21">2026年12月21日</time>
+            <h2 id="training-20261221">🏓 桌球基本功｜動作轉換與連續銜接</h2>
+            <p>桌球訓練不只是單一動作的熟練，更重要的是正反手轉換、步伐移動、重心調整與擊球節奏的相互配合。透過反覆練習與持續修正，培養身體協調性、空間感及反應能力，讓每一拍自然銜接，提升擊球穩定度，逐步將基本功靈活運用在實戰比賽中。</p>
+            <p>📣 歡迎 <a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗課</a>！</p>
+            <p class="tags">#周教練桌球教室 #動作連貫性 #扎根基本功</p>
+          </div>
+        </article>
+      </div>
+    </section>
     <section aria-labelledby="training-20261220">
       <div class="container">
         <article class="training-post">
