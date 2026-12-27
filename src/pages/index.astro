@@ -8,8 +8,9 @@ import posts from '../data/threads.json';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const latest = results[0];
-// 首頁疊放相片：每張都有 480 / 900 兩種寬度的 WebP，瀏覽器依螢幕挑；看得到的前三張立刻載入
-const stack = [
+// 首頁疊放相片：WebP 相片提供 480 / 900 兩種寬度，JPEG 保留原圖，瀏覽器依螢幕挑；看得到的前三張立刻載入
+const stack: { src: string; w: number; h: number; alt: string; original?: boolean }[] = [
+  { src: 'images/award-2026-12-26.jpeg', w: 960, h: 1706, alt: '東興國中聖誕獎金賽中年級組季軍，學員與教練得獎合照', original: true },
   { src: 'IMG_0201', w: 900, h: 1599, alt: '2026 BMTT 未來之星全民桌球聯賽 TN 年終冠軍單打賽季軍得獎合照' },
   { src: 'hero', w: 671, h: 900, alt: '周教練與學員在教室合照' },
   { src: 'IMG_0186', w: 900, h: 675, alt: '桌球教室師生歡樂團體合照' },
@@ -39,8 +40,8 @@ const stack = [
         {stack.map((ph, i) => (
           <figure class={`print ${i < 3 ? 'is-' + i : 'is-rest'}`} data-print>
             <img
-              src={`${base}photos/${ph.src}-900.webp`}
-              srcset={`${base}photos/${ph.src}-480.webp 480w, ${base}photos/${ph.src}-900.webp 900w`}
+              src={ph.original ? `${base}${ph.src}` : `${base}photos/${ph.src}-900.webp`}
+              srcset={ph.original ? undefined : `${base}photos/${ph.src}-480.webp 480w, ${base}photos/${ph.src}-900.webp 900w`}
               sizes="(max-width: 760px) 80vw, 340px"
               alt={ph.alt}
               width={ph.w}
