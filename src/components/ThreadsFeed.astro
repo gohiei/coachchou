@@ -5,13 +5,16 @@ import allPosts from '../data/threads.json';
 interface Props {
   username: string;
   limit?: number;
+  /** 已在同頁完整顯示的貼文，避免重複呈現。 */
+  excludePostCodes?: string[];
   /** 跑馬燈：卡片排成一列自動往左捲動，滑鼠移入或手指觸碰時暫停 */
   marquee?: boolean;
 }
-const { username, limit, marquee = false } = Astro.props;
+const { username, limit, marquee = false, excludePostCodes = [] } = Astro.props;
+const visiblePosts = allPosts.filter((p) => !excludePostCodes.some((code) => p.permalink?.includes(`/post/${code}`)));
 // 跑馬燈需要第二份一模一樣的卡片接在後面，才能無縫循環
-const copies = marquee && allPosts.length > 0 ? [0, 1] : [0];
-const posts = limit ? allPosts.slice(0, limit) : allPosts;
+const copies = marquee && visiblePosts.length > 0 ? [0, 1] : [0];
+const posts = limit ? visiblePosts.slice(0, limit) : visiblePosts;
 const profileUrl = `https://www.threads.com/@${username}`;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
