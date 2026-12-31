@@ -11,6 +11,22 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       <h1>教練動態</h1>
       <p class="lead">教練的訓練分享與 Threads 最新貼文，每小時同步 Threads 動態。也可以追蹤 <a href={contact.facebook} target="_blank" rel="noopener">Facebook 粉專</a>。</p>
     </div>
+    <section aria-labelledby="new-year-2027">
+      <div class="container">
+        <article class="card">
+          <time datetime="2026-12-31">2026年12月31日</time>
+          <h2 id="new-year-2027">🏓【元旦連假｜正常上課公告】</h2>
+          <p><strong>2027年1月1日（五）至1月3日（日）</strong>，周教練桌球教室元旦連假期間，團體課程及常態上課時間皆維持不變，請學員依照原訂時間上課。</p>
+          <p>連假期間也開放個別課程預約，歡迎想加強基本功、動作修正、接發球及比賽技巧的學員提前預約。</p>
+          <p>讓孩子在假期遠離手機、享受運動，培養專注力與自信心！</p>
+          <p>🎉 祝大家新年快樂！</p>
+          <p>📲 歡迎透過<a href={contact.line} target="_blank" rel="noopener">官方LINE</a>預約個別課程。</p>
+          <p>🌐 <a href="https://coachchou.com">https://coachchou.com</a></p>
+          <p class="tags">#周教練桌球教室 #元旦連假正常上課 #個別課程預約 #寒假桌球營招生中</p>
+          <p><a href="https://www.threads.com/@tabletennischou/post/Dhm_pOeEcMj" target="_blank" rel="noopener">在 Threads 查看</a> · <a href="https://www.facebook.com/permalink.php?story_fbid=pfbid02QQPs4zUrQ4iYGSMjmTYkUzftSMz9HAS29Nsd6wpWR96uuJQ3yqzu2MoP8UDr63Nbl&amp;id=100054586802493" target="_blank" rel="noopener">在 Facebook 查看</a></p>
+        </article>
+      </div>
+    </section>
     <section aria-labelledby="training-20261229">
       <div class="container">
         <article class="training-post">
@@ -221,7 +237,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     </section>
     <section>
       <div class="container">
-        <ThreadsFeed username="tabletennischou" excludePostCodes={["Dhhj7sDjCVx"]} />
+        <ThreadsFeed username="tabletennischou" excludePostCodes={["Dhhj7sDjCVx", "Dhm_pOeEcMj"]} />
       </div>
     </section>
   </main>
