@@ -1,0 +1,33 @@
+---
+// 全部文章：/news/all/、/news/all/2/ …，依日期由新到舊。
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import PostList from '../../../components/PostList.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { site } from '../../../data/site';
+import { getPosts, listPath, PAGE_SIZE } from '../../../data/posts';
+
+export const getStaticPaths = (async ({ paginate }) =>
+  paginate(await getPosts(), { pageSize: PAGE_SIZE })) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const suffix = page.currentPage > 1 ? `（第 ${page.currentPage} 頁）` : '';
+---
+
+<Base title={`全部文章${suffix}`} description={`${site.name}的訓練分享、比賽紀錄與上課公告${suffix}。`}>
+  <main>
+    <div class="container page-head">
+      <h1>全部文章</h1>
+      <p class="lead">共 {page.total} 篇，由新到舊。<a href={base + 'news/'}>回教練動態</a></p>
+    </div>
+    <PostList posts={page.data} />
+    {page.lastPage > 1 && (
+      <section>
+        <div class="container">
+          <Pagination current={page.currentPage} last={page.lastPage} hrefOf={(n) => base + listPath(n)} />
+        </div>
+      </section>
+    )}
+  </main>
+</Base>

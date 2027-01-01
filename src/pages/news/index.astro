@@ -1,8 +1,13 @@
 ---
+// 新增文章不用改這一頁：在 src/content/posts/ 加一個 .md 檔即可，寫法見 README「新增教練文章」。
 import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
 import ThreadsFeed from '../../components/ThreadsFeed.astro';
 import { contact } from '../../data/site';
+import { getPosts, LATEST_COUNT, listPath } from '../../data/posts';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const posts = await getPosts();
+const threadsCodes = posts.flatMap((p) => p.data.threadsCode ?? []);
 ---
 
 <Base title="教練動態">
@@ -11,277 +16,22 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       <h1>教練動態</h1>
       <p class="lead">教練的訓練分享與 Threads 最新貼文，每小時同步 Threads 動態。也可以追蹤 <a href={contact.facebook} target="_blank" rel="noopener">Facebook 粉專</a>。</p>
     </div>
-    <section aria-labelledby="new-year-video-2027">
-      <div class="container">
-        <article class="training-post">
-          <video controls playsinline preload="none" poster={base + 'videos/new-year-2027-greeting.jpg'} aria-label="周教練桌球教室2027年新年祝福影片">
-            <source src={base + 'videos/new-year-2027-greeting.mp4'} type="video/mp4" />
-            您的瀏覽器不支援影片播放。
-          </video>
-          <div>
-            <time datetime="2027-01-01">2027年1月1日</time>
-            <h2 id="new-year-video-2027">🎉 2027 新年快樂！🏓</h2>
-            <p>感謝每位學員與家長一路以來的支持與信任。新的一年，讓我們繼續在桌球運動中快樂學習、扎根基本功，培養專注、自信與抗壓能力，一球一球累積成長與進步。</p>
-            <p>周教練桌球教室祝福大家身體健康、平安喜樂、萬事如意，願每個孩子都能勇敢追夢、突破自我！</p>
-            <p class="tags">#周教練桌球教室 #2027新年快樂 #快樂運動</p>
-          </div>
-        </article>
+    <PostList posts={posts.slice(0, LATEST_COUNT)} />
+    {posts.length > LATEST_COUNT && (
+      <div class="container all-posts">
+        <a class="cta ghost" href={base + listPath(1)}>看全部文章（{posts.length} 篇）</a>
       </div>
-    </section>
-    <section aria-labelledby="new-year-greeting-2027">
+    )}
+    <section class="threads">
       <div class="container">
-        <article class="training-post">
-          <a href={base + 'images/new-year-greeting-2027.jpg'} target="_blank" rel="noopener"><img src={base + 'images/new-year-greeting-2027.jpg'} alt="周教練桌球教室2027年新年快樂賀圖" width="1254" height="1254" style="display:block;width:100%;height:auto;max-height:500px;object-fit:contain;border-radius:12px;" /></a>
-          <div>
-            <time datetime="2027-01-01">2027年1月1日</time>
-            <h2 id="new-year-greeting-2027">🎉 2027 新年快樂！🏓</h2>
-            <p>感謝所有學員與家長過去一年的支持與信任。新的一年，周教練桌球教室將繼續陪伴孩子在運動中快樂學習，扎根基本功、培養自信與抗壓能力，勇敢迎接每一次挑戰！</p>
-            <p>祝福大家新的一年身體健康、平安喜樂、心想事成，球技更上一層樓！</p>
-            <p class="tags">#周教練桌球教室 #2027新年快樂 #快樂學習</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="new-year-2027">
-      <div class="container">
-        <article class="card">
-          <time datetime="2026-12-31">2026年12月31日</time>
-          <h2 id="new-year-2027">🏓【元旦連假｜正常上課公告】</h2>
-          <p><strong>2027年1月1日（五）至1月3日（日）</strong>，周教練桌球教室元旦連假期間，團體課程及常態上課時間皆維持不變，請學員依照原訂時間上課。</p>
-          <p>連假期間也開放個別課程預約，歡迎想加強基本功、動作修正、接發球及比賽技巧的學員提前預約。</p>
-          <p>讓孩子在假期遠離手機、享受運動，培養專注力與自信心！</p>
-          <p>🎉 祝大家新年快樂！</p>
-          <p>📲 歡迎透過<a href={contact.line} target="_blank" rel="noopener">官方LINE</a>預約個別課程。</p>
-          <p>🌐 <a href="https://coachchou.com">https://coachchou.com</a></p>
-          <p class="tags">#周教練桌球教室 #元旦連假正常上課 #個別課程預約 #寒假桌球營招生中</p>
-          <p><a href="https://www.threads.com/@tabletennischou/post/Dhm_pOeEcMj" target="_blank" rel="noopener">在 Threads 查看</a> · <a href="https://www.facebook.com/permalink.php?story_fbid=pfbid02QQPs4zUrQ4iYGSMjmTYkUzftSMz9HAS29Nsd6wpWR96uuJQ3yqzu2MoP8UDr63Nbl&amp;id=100054586802493" target="_blank" rel="noopener">在 Facebook 查看</a></p>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="training-20261229">
-      <div class="container">
-        <article class="training-post">
-          <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-29.jpg'} aria-label="桌球球感與基本功訓練示範影片">
-            <source src={base + 'videos/training-2026-12-29.mp4'} type="video/mp4" />
-            您的瀏覽器不支援影片播放。
-          </video>
-          <div>
-            <time datetime="2026-12-29">2026年12月29日</time>
-            <h2 id="training-20261229">🏓 從球感到基本功，從基本功走向實戰！</h2>
-            <p>桌球的學習沒有捷徑，每一項技術都需要教練一顆一顆地餵球、反覆練習、耐心講解與修正。從球感培養、反手推球、正手擊球、側身切入，到接發球與攻防轉換，都必須循序漸進。</p>
-            <p>每位學員的身體素質、協調能力與理解力不同，教練必須觀察孩子的優缺點，找出問題，給予適合的訓練方式，逐步提升動作的連貫性、穩定度與實戰能力。</p>
-            <p>我們不只是教孩子打球，更希望孩子在學習中培養專注力、耐心、抗壓性與自信心，讓每一次練習都成為成長的累積！</p>
-            <p>🌱 零基礎也能學習，歡迎預約體驗！<br />🔥 寒假桌球營招生中！</p>
-            <p class="tags">#台中周教練桌球教室 #因材施教 #扎根基本功 #快樂學習 #寒假桌球營</p>
-            <p><a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗課</a> · <a href="https://www.threads.com/@tabletennischou/post/Dhhj7sDjCVx" target="_blank" rel="noopener">在 Threads 查看</a></p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="award-20261226">
-      <div class="container">
-        <article class="training-post">
-          <a href={base + 'images/award-2026-12-26.jpeg'} target="_blank" rel="noopener"><img src={base + 'images/award-2026-12-26.jpeg'} alt="石允碩榮獲東興國中聖誕獎金賽中年級組季軍的得獎照片" width="960" height="1706" style="display:block;width:100%;height:auto;max-height:500px;object-fit:contain;border-radius:12px;" /></a>
-          <div>
-            <time datetime="2026-12-26">2026年12月26日</time>
-            <h2 id="award-20261226">🏓 我們培養的不只是球技，更是孩子面對未來的能力！</h2>
-            <p>恭喜石允碩榮獲東興國中聖誕獎金賽中年級組季軍！🎉</p>
-            <p>每個孩子都有自己的目標與成長方向，透過努力、情緒管理及正確的學習態度，逐步培養抗壓性與面對挫折的勇氣。</p>
-            <p>訓練的過程或許辛苦，但陪伴的價值，就是讓孩子學會堅持、突破自我，勇敢朝著目標前進。</p>
-            <p>名次是一種肯定，成長才是我們真正追求的目標！</p>
-            <p><strong>📣 2027寒假桌球營熱烈招生中！</strong></p>
-            <p>想讓孩子寒假遠離手機、愛上運動，培養專注力、自信心與抗壓性嗎？</p>
-            <p>從零基礎到競技訓練，透過小班制教學、趣味遊戲、基本功及實戰練習，陪伴每一位孩子快樂學習、健康成長！</p>
-            <p>📩 歡迎私訊<a href={contact.line} target="_blank" rel="noopener">官方LINE</a>或<a href={contact.facebook} target="_blank" rel="noopener">粉絲專頁</a>，預約體驗及洽詢寒假課程，讓孩子度過充實又有意義的寒假！</p>
-            <p class="tags">#周教練桌球教室 #2027寒假桌球營招生中 #台中兒童桌球 #零基礎也能學習 #遠離手機 #培養抗壓性 #用心教學 #陪伴成長</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="christmas-20261225">
-      <div class="container">
-        <article class="training-post">
-          <video controls playsinline preload="none" poster={base + 'videos/christmas-2026-12-25.jpg'} aria-label="聖誕節祝福影片">
-            <source src={base + 'videos/christmas-2026-12-25.mp4'} type="video/mp4" />
-            您的瀏覽器不支援影片播放。
-          </video>
-          <div>
-            <time datetime="2026-12-25">2026年12月25日</time>
-            <h2 id="christmas-20261225">🎄🏓 周教練桌球教室祝大家聖誕節快樂！</h2>
-            <p>感謝家長們一路以來的信任與支持，也謝謝每一位認真努力、勇敢挑戰自己的孩子。願這個充滿溫暖與祝福的節日，帶給大家平安、健康、幸福與滿滿的笑容。讓我們在新的一年繼續快樂打球，一起成長、一起進步！</p>
-            <p class="tags">#周教練桌球教室 #聖誕節快樂 #平安健康 #快樂運動</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="winter-schedule">
-      <div class="container">
-        <article class="card">
-          <h2 id="winter-schedule">寒假上課時間表</h2>
-          <p>精誠、河南教室寒假課程時段公布囉！歡迎家長依照孩子的時間安排課程，詳細時段請參考下圖。</p>
-          <a href={base + 'images/winter-schedule-2026-12-22.jpeg'} target="_blank" rel="noopener"><img src={base + 'images/winter-schedule-2026-12-22.jpeg'} alt="寒假上課時間表：週一至週日上午10:00–11:30，另有下午與晚上課程，精誠及河南教室分班如圖" width="1720" height="606" style="display:block;width:100%;height:auto;border-radius:8px;" /></a>
-          <p>點擊圖片可放大。歡迎 <a href="https://line.me/R/ti/p/@gpe6635w" target="_blank" rel="noopener">官方 LINE 預約體驗課</a>！</p>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="training-20261224">
-      <div class="container">
-        <article class="training-post">
-          <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-24.jpg'} aria-label="依照孩子個別特質調整桌球訓練的示範影片">
-            <source src={base + 'videos/training-2026-12-24.mp4'} type="video/mp4" />
-            您的瀏覽器不支援影片播放。
-          </video>
-          <div>
-            <time datetime="2026-12-24">2026年12月24日</time>
-            <h2 id="training-20261224">🏓 每個孩子都有自己的特色，找到適合的方法，才能真正進步！</h2>
-            <p>每位孩子的力量、身體素質、協調性、爆發力及理解能力都不相同。桌球教學不是要求每個孩子做出一模一樣的動作，而是透過專業觀察，依照孩子的個別特質，調整訓練方式，不斷修正與引導，將身體協調、空間感與基本功相互結合。讓孩子在適合自己的節奏中成長，建立自信，發揮潛能，享受運動帶來的成就感！</p>
-            <p>歡迎私訊預約體驗課程！<a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗課</a>。</p>
-            <p class="tags">#周教練桌球教室 #因材施教 #兒童運動 #扎根基本功 #寒假桌球營招生中</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="training-20261221">
-      <div class="container">
-        <article class="training-post">
-          <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-21.jpg'} aria-label="桌球動作轉換與連續銜接訓練示範影片">
-            <source src={base + 'videos/training-2026-12-21.mp4'} type="video/mp4" />
-            您的瀏覽器不支援影片播放。
-          </video>
-          <div>
-            <time datetime="2026-12-21">2026年12月21日</time>
-            <h2 id="training-20261221">🏓 桌球基本功｜動作轉換與連續銜接</h2>
-            <p>桌球訓練不只是單一動作的熟練，更重要的是正反手轉換、步伐移動、重心調整與擊球節奏的相互配合。透過反覆練習與持續修正，培養身體協調性、空間感及反應能力，讓每一拍自然銜接，提升擊球穩定度，逐步將基本功靈活運用在實戰比賽中。</p>
-            <p>📣 歡迎 <a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗課</a>！</p>
-            <p class="tags">#周教練桌球教室 #動作連貫性 #扎根基本功</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="training-20261220">
-      <div class="container">
-        <article class="training-post">
-          <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-20.jpg'} aria-label="孩子從8比10落後到逆轉獲勝的桌球比賽影片">
-            <source src={base + 'videos/training-2026-12-20.mp4'} type="video/mp4" />
-            您的瀏覽器不支援影片播放。
-          </video>
-          <div>
-            <time datetime="2026-12-20">2026年12月20日</time>
-            <h2 id="training-20261220">🏓 從8比8到8比10落後，再到逆轉獲勝！</h2>
-            <p>比賽不只是技術的較量，更是心理素質與抗壓能力的考驗。孩子在落後時不放棄，穩定情緒、調整節奏，一分一分追趕，展現堅持與自信。透過每一次實戰，累積經驗、磨練心態，讓孩子在逆境中學習成長！</p>
-            <p>📣 歡迎 <a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗課</a>！</p>
-            <p class="tags">#周教練桌球教室 #心理抗壓 #永不放棄 #比賽經驗</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="training-20261219">
-      <div class="container">
-        <article class="training-post">
-          <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-19.jpg'} aria-label="孩子桌球基本功、攻擊與連貫動作訓練影片">
-            <source src={base + 'videos/training-2026-12-19.mp4'} type="video/mp4" />
-            您的瀏覽器不支援影片播放。
-          </video>
-          <div>
-            <time datetime="2026-12-19">2026年12月19日</time>
-            <h2 id="training-20261219">🏓 從不會打球，到主動攻擊，每一步都是成長！</h2>
-            <p>孩子從零基礎開始，透過基本功的累積，逐漸掌握球感、身體協調、攻擊技巧與動作連貫性。進步不是一蹴可幾，而是透過耐心引導、反覆練習與不斷修正，慢慢建立自信與運動能力。讓孩子愛上運動，在快樂學習中看見自己的成長！</p>
-            <p>📣 歡迎私訊預約體驗課！<a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗</a></p>
-            <p class="tags">#周教練桌球教室 #台中桌球 #兒童運動 #扎根基本功 #寒假桌球營招生中</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="training-20261216">
-      <div class="container">
-        <article class="training-post">
-          <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-16.jpg'} aria-label="孩子桌球攻擊與協調訓練影片">
-            <source src={base + 'videos/training-2026-12-16.mp4'} type="video/mp4" />
-            您的瀏覽器不支援影片播放。
-          </video>
-          <div>
-            <time datetime="2026-12-16">2026年12月16日</time>
-            <h2 id="training-20261216">🏓 讓孩子放下手機，在運動中找到自信！</h2>
-            <p>桌球攻擊訓練不只追求速度，更重視空間感、距離判斷、基本功的連貫性，以及手、眼、腳的協調。透過反覆練習與專業引導，培養孩子的專注力、反應力及抗壓能力，讓孩子健康成長，享受運動的樂趣！</p>
-            <p>🌱 寒假桌球營招生中，歡迎 <a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗</a>！</p>
-            <p class="tags">#周教練桌球教室 #台中桌球 #兒童運動</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="training-20261214">
-      <div class="container">
-        <article class="training-post">
-          <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-14.jpg'} aria-label="孩子桌球實戰比賽影片">
-            <source src={base + 'videos/training-2026-12-14.mp4'} type="video/mp4" />
-            您的瀏覽器不支援影片播放。
-          </video>
-          <div>
-            <time datetime="2026-12-14">2026年12月14日</time>
-            <h2 id="training-20261214">🏓 您希望孩子不只會打球，更能勇敢面對挫折嗎？</h2>
-            <p>從影片中的實戰對抗，孩子學習空間感、反應力、情緒管理與戰術思考。每一次失誤都是成長的機會，每一次堅持都是自信的累積。這個寒假，讓孩子遠離手機、愛上運動，在快樂學習中培養面對挑戰的勇氣！</p>
-            <p>台中周教練桌球教室，零基礎也能參加！歡迎 <a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗課</a>。</p>
-            <p class="tags">#寒假桌球營 #小班教學 #快樂學習 #培養自信</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="training-20261211">
-      <div class="container">
-        <article class="training-post">
-          <div class="training-videos">
-            <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-11-1.jpg'} aria-label="桌球基本功訓練影片一">
-              <source src={base + 'videos/training-2026-12-11-1.mp4'} type="video/mp4" />
-              您的瀏覽器不支援影片播放。
-            </video>
-            <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-11-2.jpg'} aria-label="桌球基本功訓練影片二">
-              <source src={base + 'videos/training-2026-12-11-2.mp4'} type="video/mp4" />
-              您的瀏覽器不支援影片播放。
-            </video>
-          </div>
-          <div>
-            <time datetime="2026-12-11">2026年12月11日</time>
-            <h2 id="training-20261211">🏓 從基本功到比賽實戰</h2>
-            <p>桌球基本功不只是動作的反覆練習，更需要體能、身體素質、運動神經與協調性的相互配合。每個孩子的條件不同，透過持續訓練、調整與修正，逐步建立適合自己的技術與戰術，並將基本功靈活運用在比賽中。讓每一次練習，都成為孩子成長與進步的累積。</p>
-            <p>想讓孩子體驗桌球的樂趣？歡迎 <a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗</a>。</p>
-            <p class="tags">#周教練桌球教室 #基本功 #桌球訓練</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section aria-labelledby="training-20261210">
-      <div class="container">
-        <article class="training-post">
-          <video controls playsinline preload="none" poster={base + 'videos/training-2026-12-10.jpg'} aria-label="孩子桌球基本功與接發球訓練影片">
-              <source src={base + 'videos/training-2026-12-10.mp4'} type="video/mp4" />
-            您的瀏覽器不支援影片播放。
-          </video>
-          <div>
-            <time datetime="2026-12-10">2026年12月10日</time>
-            <h2 id="training-20261210">🏓 打好基本功，才能讓技術轉化為戰術！</h2>
-            <p>孩子透過正反手銜接、空間感、步伐調整與接發球的結合，逐步建立實戰能力。訓練不只是把球打回去，更是學習判斷、反應與思考。透過反覆練習與耐心修正，讓孩子打出興趣、建立信心，看見自己的進步！</p>
-            <p>想讓孩子體驗桌球的樂趣？歡迎 <a href={contact.line} target="_blank" rel="noopener">官方 LINE 預約體驗</a>。</p>
-            <p class="tags">#周教練桌球教室 #台中桌球 #兒童桌球</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section>
-      <div class="container">
-        <ThreadsFeed username="tabletennischou" excludePostCodes={["Dhhj7sDjCVx", "Dhm_pOeEcMj"]} />
+        <ThreadsFeed username="tabletennischou" excludePostCodes={threadsCodes} />
       </div>
     </section>
   </main>
 </Base>
 
 <style>
-  .training-post { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 24px; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 20px; }
-  .training-videos { display: grid; gap: 12px; }
-  .training-post video { display: block; width: 100%; max-height: 500px; background: #171717; border-radius: 12px; }
-  .training-post p { line-height: 1.8; }
-  /* 文章標題靠左、不加破折號：「— —」只留給段落欄目名 */
-  .training-post h2 { text-align: left; font-size: 1.25rem; line-height: 1.5; margin: 4px 0 12px; }
-  .training-post h2::before, .training-post h2::after { content: none; }
-  .training-post time, .tags { color: var(--accent); font-size: 0.9rem; }
-  @media (max-width: 600px) { .training-post { grid-template-columns: 1fr; padding: 14px; gap: 14px; } .training-post video { max-height: 440px; } }
+  .all-posts { text-align: center; padding-bottom: 64px; }
+  .threads { border-top: 1px dashed var(--rule); }
+  @media (max-width: 640px) { .all-posts { padding-bottom: 48px; } }
 </style>
