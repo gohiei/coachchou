@@ -1,0 +1,86 @@
+---
+// 教練文章清單：教練動態頁（最新幾篇）與全部文章頁共用。
+import { anchorOf, getPosts, listPath, PAGE_SIZE, type Post } from '../data/posts';
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// 日期只有年月日，以 UTC 存放，所以也用 UTC 格式化，避免差一天
+const fmt = new Intl.DateTimeFormat('zh-TW', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
+// 文章裡的外部連結另開分頁
+const bodyHtml = (post: Post) =>
+  (post.rendered?.html ?? '').replaceAll('<a href="http', '<a target="_blank" rel="noopener" href="http');
+
+// 每篇文章目前在全部文章的哪一頁
+const pageOf = Object.fromEntries(
+  (await getPosts()).map((p, i) => [anchorOf(p), base + listPath(Math.floor(i / PAGE_SIZE) + 1)]),
+);
+---
+
+{posts.map((post) => {
+  const { title, date, videos, image, tags } = post.data;
+  const anchor = anchorOf(post);
+  const side = videos.length > 0 || (image && !image.wide);
+  return (
+    <section aria-labelledby={anchor}>
+      <div class="container">
+        <article class:list={['training-post', { stacked: !side }]}>
+          {videos.length > 0 && (
+            <div class="training-videos">
+              {videos.map((v) => (
+                <video controls playsinline preload="none" poster={base + v.src.replace(/\.mp4$/, '.jpg')} aria-label={v.label}>
+                  <source src={base + v.src} type="video/mp4" />
+                  您的瀏覽器不支援影片播放。
+                </video>
+              ))}
+            </div>
+          )}
+          {image && !image.wide && (
+            <a href={base + image.src} target="_blank" rel="noopener">
+              <img src={base + image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" />
+            </a>
+          )}
+          <div>
+            <time datetime={date.toISOString().slice(0, 10)}>{fmt.format(date)}</time>
+            <h2 id={anchor}>{title}</h2>
+            <Fragment set:html={bodyHtml(post)} />
+            {tags.length > 0 && <p class="tags">{tags.map((t) => `#${t}`).join(' ')}</p>}
+          </div>
+          {image?.wide && (
+            <a href={base + image.src} target="_blank" rel="noopener">
+              <img src={base + image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" />
+            </a>
+          )}
+        </article>
+      </div>
+    </section>
+  );
+})}
+
+<script is:inline define:vars={{ pageOf }}>
+  // 文章會隨著新文章往後移。分享過的連結（/news/#代號）如果已不在這一頁，就轉到它目前所在的頁。
+  (() => {
+    const jump = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (id && !document.getElementById(id) && Object.hasOwn(pageOf, id)) location.replace(`${pageOf[id]}#${id}`);
+    };
+    jump();
+    addEventListener('hashchange', jump);
+  })();
+</script>
+
+<style>
+  .training-post { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 24px; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 20px; }
+  .training-post.stacked { grid-template-columns: minmax(0, 1fr); }
+  .training-videos { display: grid; gap: 12px; }
+  .training-post video { display: block; width: 100%; max-height: 500px; background: #171717; border-radius: 12px; }
+  .training-post img { display: block; width: 100%; height: auto; max-height: 500px; object-fit: contain; border-radius: 12px; }
+  .training-post :global(p) { line-height: 1.8; }
+  /* 文章標題靠左、不加破折號：「— —」只留給段落欄目名 */
+  .training-post h2 { text-align: left; font-size: 1.25rem; line-height: 1.5; margin: 4px 0 12px; scroll-margin-top: 120px; }
+  .training-post h2::before, .training-post h2::after { content: none; }
+  .training-post time, .tags { color: var(--accent); font-size: 0.9rem; }
+  @media (max-width: 600px) { .training-post { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 14px; } .training-post video { max-height: 440px; } }
+</style>
