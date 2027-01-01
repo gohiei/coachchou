@@ -11,6 +11,23 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       <h1>教練動態</h1>
       <p class="lead">教練的訓練分享與 Threads 最新貼文，每小時同步 Threads 動態。也可以追蹤 <a href={contact.facebook} target="_blank" rel="noopener">Facebook 粉專</a>。</p>
     </div>
+    <section aria-labelledby="new-year-video-2027">
+      <div class="container">
+        <article class="training-post">
+          <video controls playsinline preload="none" poster={base + 'videos/new-year-2027-greeting.jpg'} aria-label="周教練桌球教室2027年新年祝福影片">
+            <source src={base + 'videos/new-year-2027-greeting.mp4'} type="video/mp4" />
+            您的瀏覽器不支援影片播放。
+          </video>
+          <div>
+            <time datetime="2027-01-01">2027年1月1日</time>
+            <h2 id="new-year-video-2027">🎉 2027 新年快樂！🏓</h2>
+            <p>感謝每位學員與家長一路以來的支持與信任。新的一年，讓我們繼續在桌球運動中快樂學習、扎根基本功，培養專注、自信與抗壓能力，一球一球累積成長與進步。</p>
+            <p>周教練桌球教室祝福大家身體健康、平安喜樂、萬事如意，願每個孩子都能勇敢追夢、突破自我！</p>
+            <p class="tags">#周教練桌球教室 #2027新年快樂 #快樂運動</p>
+          </div>
+        </article>
+      </div>
+    </section>
     <section aria-labelledby="new-year-greeting-2027">
       <div class="container">
         <article class="training-post">
